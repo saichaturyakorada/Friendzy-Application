@@ -60,3 +60,4 @@
 - Updated both tab bars: home trigger now targets `/home`; web bar shows "FRIENDZY" branding.
 - Verification: regenerated typed routes by restarting Expo; `npx.cmd tsc --noEmit` clean. Browser flow confirmed: `/` shows splash → `/onboarding` slide 1 → Next → Next → Get started → `/home` with tabs, 0 console errors.
 - Note: moving files while Metro was watching caused a temporary "unknown module 1268" cache error on the *old* server. Restarting Expo cleared it; source files were unaffected.
+- Follow-up fix: the web log warned that `useNativeDriver` is unsupported on web. Changed the splash animation to `useNativeDriver: Platform.OS !== 'web'`; TypeScript re-checked clean.

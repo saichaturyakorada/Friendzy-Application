@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 
 import {
   FriendzyColors,
@@ -25,7 +25,8 @@ export function FriendzySplash() {
     Animated.timing(opacity, {
       toValue: 1,
       duration: 400,
-      useNativeDriver: true,
+      // Web has no native animation driver; native platforms do.
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
   }, [opacity]);
 
