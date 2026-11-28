@@ -26,7 +26,7 @@ Theme, reusable UI components, splash, onboarding, login/register UI, bottom nav
 
 - [x] Task 1.1: Create FRIENDZY design tokens (`src/constants/friendzy-theme.ts`)
 - [x] Task 1.2: Build reusable UI components (Button, Input, Card, Loading, Empty/Error states)
-- [ ] Task 1.3: Splash and onboarding screens
+- [x] Task 1.3: Splash and onboarding screens, plus tab route group setup
 - [ ] Task 1.4: Login and registration UI (no backend yet)
 - [ ] Task 1.5: Bottom navigation and the five main screens with labelled sample data
 - [ ] Task 1.6: Verify layouts and navigation, then mark Phase 1 COMPLETED

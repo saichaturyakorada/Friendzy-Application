@@ -50,3 +50,13 @@
 - Verified with `npx.cmd tsc --noEmit` → clean, exit code 0.
 - Created a temporary `src/app/ui-kit.tsx` screen, started the web server, opened `/ui-kit` and confirmed through the accessibility tree that all six components rendered with their labels and messages, with 0 console errors. The temporary screen was then deleted so it is not part of the app.
 - Limitation: this model cannot view screenshots, so visual confirmation used the rendered accessibility text rather than an image.
+
+## 2026-11-28 — Phase 1, Task 1.3 (splash and onboarding)
+
+- Added `src/components/splash/friendzy-splash.tsx` (lavender/white screen, purple "F" logo, gentle fade, hides the native splash).
+- Replaced `src/app/index.tsx` with a short splash gate that redirects to `/onboarding` after 1.6 seconds.
+- Added `src/app/onboarding.tsx` with three sample slides, progress dots, Next/Skip/Get started buttons. Finishing goes to `/home`.
+- Moved the starter Home and Explore screens into a new `src/app/(app)/` route group with `_layout.tsx` holding the tab bar. Root `_layout.tsx` now only provides the theme and a `Slot`, so onboarding has no tabs.
+- Updated both tab bars: home trigger now targets `/home`; web bar shows "FRIENDZY" branding.
+- Verification: regenerated typed routes by restarting Expo; `npx.cmd tsc --noEmit` clean. Browser flow confirmed: `/` shows splash → `/onboarding` slide 1 → Next → Next → Get started → `/home` with tabs, 0 console errors.
+- Note: moving files while Metro was watching caused a temporary "unknown module 1268" cache error on the *old* server. Restarting Expo cleared it; source files were unaffected.
