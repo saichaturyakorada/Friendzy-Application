@@ -24,8 +24,7 @@ const activities = [
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const metadataName = user?.user_metadata?.full_name as string | undefined;
-  const firstName = metadataName?.trim() || user?.email?.split('@')[0] || 'Sai';
+  const firstName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Friend';
 
   return (
     <SafeAreaView style={styles.container}>

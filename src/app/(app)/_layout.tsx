@@ -6,19 +6,15 @@ import { FriendzyColors } from '@/constants/friendzy-theme';
 import { useAuth } from '@/context/auth-context';
 
 /**
- * Screens inside the (app) folder share the bottom tab bar.
- * The parentheses make this a "route group": it organises files without
- * adding a URL segment, so home.tsx is still reachable at /home.
+ * Screens inside the (app) folder share the bottom tab bar. The parentheses
+ * make this a "route group": it organises files without adding a URL segment,
+ * so home.tsx is still reachable at /home.
  *
- * Once Supabase is connected, these screens require a signed-in user. Until
- * then the Phase 1 sample screens stay reachable so the UI can still be tried.
+ * These screens require a signed-in user, whether that user comes from
+ * Supabase or from the local on-device accounts.
  */
 export default function AppLayout() {
-  const { isConfigured, loading, user } = useAuth();
-
-  if (!isConfigured) {
-    return <AppTabs />;
-  }
+  const { loading, user } = useAuth();
 
   if (loading) {
     return (

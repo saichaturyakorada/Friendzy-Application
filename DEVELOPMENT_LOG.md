@@ -163,3 +163,14 @@
 - Added a temporary `src/app/local-auth-test.tsx` route to exercise the service, then removed it after the check passed. No test route remains.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8093 showed `initial=logged_out | signup=ok | session_after_signup=ok | hash=ok | wrong_password=rejected | logout=ok | login=ok | duplicate=rejected`, with 0 console errors. The temporary test account and session were deleted during the check.
 - Screens still use Supabase auth; wiring them to local auth is Task L4. This local path remains device-only and does not replace Supabase.
+
+## 2026-11-28 — Phase 2L, Task L4 (screens use local auth)
+
+- Reworked `src/context/auth-context.tsx` so `useAuth()` picks one backend automatically: Supabase when both public keys exist, otherwise the local SQLite service. Screens keep the same `signIn`/`signUp`/`signOut`/`sendPasswordReset` calls and result shape.
+- Exposed one simple `AppUser` shape (`id`, `email`, `fullName`) instead of a Supabase-specific `User`; Home and Profile now read `fullName` directly. Added `mode: 'supabase' | 'local'` so the Profile status line can say "Local device account — data stays on this device" instead of "not connected".
+- Password reset in local mode returns an honest error: no reset emails exist offline. Supabase mode still sends a reset email when configured.
+- Updated `src/app/(app)/_layout.tsx`: the tab screens now require a signed-in user in **both** modes, and show a spinner while the saved session is being restored. Unauthenticated visits to `/home` redirect to `/login`.
+- Verification on a fresh server (port 8094), 0 console errors throughout: unauthenticated `/home` → `/login`; sign up created a local account and opened `/home` with "Hi, Flow Tester!"; `/profile` showed the real name, initials and email plus the local-device status; logout returned to `/login`; `/home` then redirected to `/login`; a wrong password showed "Email or password is incorrect."; the correct password opened `/home` again.
+- Session persistence was checked separately with a full page reload on `/profile`: the same user and email remained, with 0 console errors.
+- A harmless Metro warning remains when `@noble/hashes` falls back to file-based resolution of its internal `crypto` module. It does not affect hashing or the browser console.
+- Next: Task L5, real local data for the first module (groups).

@@ -15,7 +15,6 @@ import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { SampleDataNote } from '@/components/ui/sample-data-note';
 import { useAuth } from '@/context/auth-context';
-import { isSupabaseConfigured } from '@/lib/supabase';
 
 // These counters still come from Phase 1 sample data; real counts arrive with
 // the Groups, Outings and Memories modules in later phases.
@@ -27,15 +26,14 @@ const stats = [
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, signOut, mode } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
 
-  // Real account data once Supabase is connected. Until then we keep the
-  // Phase 1 sample values so the preview still makes sense.
-  const metadataName = user?.user_metadata?.full_name as string | undefined;
-  const displayName = metadataName?.trim() || user?.email?.split('@')[0] || 'Sai';
-  const displayEmail = user?.email ?? 'sai@example.com';
+  // The shared auth context supplies the real account from either Supabase
+  // or the local database. Fallbacks keep the screen safe while loading.
+  const displayName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Friend';
+  const displayEmail = user?.email || 'Not available';
   const initials = displayName
     .split(/\s+/)
     .slice(0, 2)
@@ -65,9 +63,9 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <SampleDataNote text="These counters are sample data; real groups, outings and memories arrive in later phases." />
         <Text style={styles.backendStatus}>
-          {isSupabaseConfigured
-            ? 'Backend: connected ✓'
-            : 'Backend: not connected yet — see SETUP_GUIDE.md'}
+          {mode === 'local'
+            ? 'Local device account — data stays on this device'
+            : 'Backend: connected ✓'}
         </Text>
 
         <View style={styles.avatar}>
@@ -139,7 +137,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   backendStatus: {
-    color: isSupabaseConfigured ? FriendzyColors.success : FriendzyColors.textSecondary,
+    color: FriendzyColors.success,
     fontSize: FriendzyFontSize.caption,
     fontWeight: FriendzyFontWeight.medium,
     textAlign: 'center',
