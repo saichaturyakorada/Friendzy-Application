@@ -239,3 +239,12 @@
 - Verification on a fresh server (port 8103), 0 console errors: signed up a local account; searched "picnic" and saw only Community Park Picnic; selected the Cafes category and saw the two cafe ideas; expanded details and saw the tip; saved an idea (button changed to "Remove"); "Show saved only" showed just that idea; a full page reload kept it saved; logout returned to `/login`.
 - Browser-tool note: opening two tabs on the same origin at once makes expo-sqlite on web throw `createSyncAccessHandle` because only one tab can hold the storage handle. Verification was redone with a single tab. This is a test-tooling limitation, not an app bug.
 - Next: optional saved game history, or stop here.
+
+## 2026-11-28 — Phase 6L, Task G3 (real activity feed)
+
+- Added `src/lib/local-activity.ts`. It builds the feed from real rows already in SQLite: created groups, outings and polls, votes, and saved place ideas. Nothing is invented, and no new table was needed. Items are sorted newest-first and limited to eight.
+- Home now loads the feed through `listLocalActivity()` in the same `loadData()` call as the other lists. Replaced `useEffect` with `useFocusEffect` so the feed refreshes whenever Home comes back into view — this catches saves made on the Groups or Explore tabs.
+- Removed the last `SampleDataNote` from Home and its import; the greeting now says everything below comes from what you saved on this device. Added an honest empty state and a short saved timestamp on each item.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8104), 0 console errors: new local account showed the empty feed; creating a group, outing, poll, casting a vote and saving a place each appeared as its own line in newest-first order; returning from Explore refreshed the feed without a manual reload; a full page reload kept all five items; logout returned to `/login`.
+- All tabs now show real or clearly-labelled content. Supabase Phase 2 remains deferred; optional saved game history is not started.

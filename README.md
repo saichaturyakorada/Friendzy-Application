@@ -2,7 +2,7 @@
 
 A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
 
-**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — COMPLETED as a local prototype. Local sign-up/login/logout and saved groups work offline; the tab screens require a local login. Outings and polls are real and saved on the device: plan an outing, link it to a group, create a poll and vote once per local account. Games are playable offline with built-in prompt decks. Explore has searchable offline place ideas with saved favourites. Only the Home activity feed still uses labelled sample data.
+**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — COMPLETED as a local prototype. Local sign-up/login/logout and saved groups work offline; the tab screens require a local login. Outings and polls are real and saved on the device: plan an outing, link it to a group, create a poll and vote once per local account. Games are playable offline with built-in prompt decks. Explore has searchable offline place ideas with saved favourites, and the Home activity feed is built from your real local actions. All screens now use real or clearly-labelled content — no fake data is presented as real.
 
 ## Project structure
 

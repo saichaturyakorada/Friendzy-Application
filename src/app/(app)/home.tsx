@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,16 +13,23 @@ import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
-import { SampleDataNote } from '@/components/ui/sample-data-note';
 import { useAuth } from '@/context/auth-context';
+import { listLocalActivity, type ActivityItem } from '@/lib/local-activity';
 import { listLocalGroups, type LocalGroup } from '@/lib/local-groups';
 import { createLocalOuting, listLocalOutings, type LocalOuting } from '@/lib/local-outings';
 import { createLocalPoll, listLocalPolls, voteLocalPoll, type LocalPoll } from '@/lib/local-polls';
 
-const activities = [
-  'Maya added a new poll: Weekend trip',
-  'Arjun paid for the cinema tickets',
-];
+/** Turns a saved timestamp into a short, readable date and time. */
+function formatActivityTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -32,6 +39,7 @@ export default function HomeScreen() {
   const [outings, setOutings] = useState<LocalOuting[]>([]);
   const [polls, setPolls] = useState<LocalPoll[]>([]);
   const [groups, setGroups] = useState<LocalGroup[]>([]);
+  const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [showOutingForm, setShowOutingForm] = useState(false);
@@ -54,14 +62,16 @@ export default function HomeScreen() {
 
   const loadData = useCallback(async () => {
     try {
-      const [savedOutings, savedPolls, savedGroups] = await Promise.all([
+      const [savedOutings, savedPolls, savedGroups, savedActivity] = await Promise.all([
         listLocalOutings(),
         listLocalPolls(),
         listLocalGroups(),
+        listLocalActivity(),
       ]);
       setOutings(savedOutings);
       setPolls(savedPolls);
       setGroups(savedGroups);
+      setActivity(savedActivity);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not load your data.');
     } finally {
@@ -69,9 +79,13 @@ export default function HomeScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+  // Reload every time Home comes into view, so saves made on the Groups or
+  // Explore tabs show up in the activity feed straight away.
+  useFocusEffect(
+    useCallback(() => {
+      void loadData();
+    }, [loadData]),
+  );
 
   async function handleSaveOuting() {
     setError(null);
@@ -135,10 +149,10 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
-        <SampleDataNote text="Sample activity only — your groups, outings and polls are saved locally." />
-
         <Text style={styles.greeting}>Hi, {firstName}!</Text>
-        <Text style={styles.subtitle}>Here's what's happening with your friends.</Text>
+        <Text style={styles.subtitle}>
+          Everything below comes from what you saved on this device.
+        </Text>
 
         <View style={styles.quickActions}>
           <View style={styles.quickAction}>
@@ -318,9 +332,17 @@ export default function HomeScreen() {
         ))}
 
         <Text style={styles.sectionTitle}>Recent activity</Text>
-        {activities.map((activity) => (
-          <FriendzyCard key={activity} style={styles.listCard}>
-            <Text style={styles.itemDetail}>{activity}</Text>
+        {!loading && activity.length === 0 ? (
+          <FriendzyCard style={styles.empty}>
+            <Text style={styles.emptyText}>
+              Nothing here yet. Create a group, plan an outing or make a poll.
+            </Text>
+          </FriendzyCard>
+        ) : null}
+        {activity.map((item) => (
+          <FriendzyCard key={item.id} style={styles.listCard}>
+            <Text style={styles.itemDetail}>{item.text}</Text>
+            <Text style={styles.pollMeta}>{formatActivityTime(item.occurredAt)}</Text>
           </FriendzyCard>
         ))}
       </ScrollView>
