@@ -42,3 +42,11 @@
 - Left the template's `src/constants/theme.ts` untouched so existing themed components keep working. The old theme is used only by starter components; new FRIENDZY components will import the new tokens.
 - Verified with `npx.cmd tsc --noEmit` → clean, exit code 0.
 - Visual testing will happen in Task 1.2 when real components start using these tokens.
+
+## 2026-11-28 — Phase 1, Task 1.2 (reusable UI components)
+
+- Added `src/components/ui/button.tsx` (primary/secondary/ghost, disabled, loading spinner, full width), `input.tsx` (label, hint, error text), `card.tsx` (padded by default), `loading.tsx`, `empty-state.tsx` and `error-message.tsx` (with optional retry button).
+- All components use the new design tokens and include accessibility labels/roles.
+- Verified with `npx.cmd tsc --noEmit` → clean, exit code 0.
+- Created a temporary `src/app/ui-kit.tsx` screen, started the web server, opened `/ui-kit` and confirmed through the accessibility tree that all six components rendered with their labels and messages, with 0 console errors. The temporary screen was then deleted so it is not part of the app.
+- Limitation: this model cannot view screenshots, so visual confirmation used the rendered accessibility text rather than an image.
