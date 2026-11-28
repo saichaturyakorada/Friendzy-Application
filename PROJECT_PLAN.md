@@ -40,7 +40,8 @@ Create Supabase project, environment variables, client, profiles table, authenti
 - [ ] Task 2.3: Create the `profiles` table, signup trigger and Row Level Security policies — NEEDS TESTING (SQL prepared in `supabase/migrations/0001_profiles.sql`, not applied yet)
 - [ ] Task 2.4: Add an auth provider with session persistence and protected routes — NEEDS TESTING (code done; live session/redirect path requires `.env.local`)
 - [ ] Task 2.5: Connect login, register and password-reset screens to Supabase Auth — NEEDS TESTING (code done; live signup/login/reset requires `.env.local` and a project)
-- [ ] Task 2.6: Verify signup / login / logout / session persistence, then mark Phase 2 COMPLETED
+- [ ] Task 2.6: Show real user name/email and working Log out on Profile, real name on Home — NEEDS TESTING (offline fallback verified)
+- [ ] Task 2.7: Verify signup / login / logout / session persistence live, then mark Phase 2 COMPLETED — BLOCKED (needs Supabase project, `.env.local` and applied migration)
 
 ## Phase 3 — Group management — NOT STARTED
 

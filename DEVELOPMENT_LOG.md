@@ -125,3 +125,13 @@
 - Signup passes the entered name through to user metadata; if Supabase requires email confirmation, the screen shows a green "check your email" note instead of entering the app.
 - Success notes now use the green `success` token; errors use `FriendzyErrorMessage`.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8087: empty-field errors still work on all three screens; valid submissions now show the honest "Supabase is not configured..." error instead of a fake success; 0 console errors. Actual signup/login/reset are NEEDS TESTING until a real project and `.env.local` exist.
+
+## 2026-11-28 — Phase 2, Task 2.6 (real account data on Profile/Home)
+
+- Profile now reads `user.user_metadata.full_name` and `user.email` from the auth context, with initials generated from the name. When Supabase is absent it falls back to the Phase 1 sample values, so the preview still works.
+- Log out now calls `signOut()` and navigates to `/login` on success; failures show `FriendzyErrorMessage`. The button shows a spinner while signing out.
+- "Edit profile" and "Settings" are now visibly disabled with a note that they arrive in a later phase, so no button pretends to work.
+- Home greeting now uses the signed-in user's first name (or email prefix) with the same sample fallback.
+- The three stat counters remain explicitly labelled as sample data.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8088: Profile renders the fallback name/email, both placeholder buttons report `disabled=true`, Log out shows the honest "Supabase is not configured..." error and stays on `/profile`, Home shows "Hi, Sai!", all with 0 console errors. Live logout and real account data are NEEDS TESTING.
+- Phase 2 cannot be marked COMPLETED: Task 2.7 requires the developer's Supabase project, `.env.local` and the applied migration.

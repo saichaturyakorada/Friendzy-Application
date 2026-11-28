@@ -1,3 +1,5 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,9 +12,13 @@ import {
 } from '@/constants/friendzy-theme';
 import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
+import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { SampleDataNote } from '@/components/ui/sample-data-note';
+import { useAuth } from '@/context/auth-context';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
+// These counters still come from Phase 1 sample data; real counts arrive with
+// the Groups, Outings and Memories modules in later phases.
 const stats = [
   { label: 'Groups', value: '3' },
   { label: 'Outings', value: '5' },
@@ -20,10 +26,44 @@ const stats = [
 ];
 
 export default function ProfileScreen() {
+  const router = useRouter();
+  const { user, signOut } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  // Real account data once Supabase is connected. Until then we keep the
+  // Phase 1 sample values so the preview still makes sense.
+  const metadataName = user?.user_metadata?.full_name as string | undefined;
+  const displayName = metadataName?.trim() || user?.email?.split('@')[0] || 'Sai';
+  const displayEmail = user?.email ?? 'sai@example.com';
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('');
+
+  async function handleSignOut() {
+    setError(null);
+    setSigningOut(true);
+
+    try {
+      const result = await signOut();
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      router.replace('/login');
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <SampleDataNote text="Sample profile — real account data arrives with Supabase in Phase 2." />
+        <SampleDataNote text="These counters are sample data; real groups, outings and memories arrive in later phases." />
         <Text style={styles.backendStatus}>
           {isSupabaseConfigured
             ? 'Backend: connected ✓'
@@ -31,10 +71,10 @@ export default function ProfileScreen() {
         </Text>
 
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>SC</Text>
+          <Text style={styles.avatarText}>{initials}</Text>
         </View>
-        <Text style={styles.name}>Sai Chaturya</Text>
-        <Text style={styles.email}>sai@example.com</Text>
+        <Text style={styles.name}>{displayName}</Text>
+        <Text style={styles.email}>{displayEmail}</Text>
 
         <View style={styles.stats}>
           {stats.map((stat) => (
@@ -45,9 +85,19 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <FriendzyButton label="Edit profile" onPress={() => {}} fullWidth />
-        <FriendzyButton label="Settings" onPress={() => {}} variant="secondary" fullWidth />
-        <FriendzyButton label="Log out" onPress={() => {}} variant="ghost" fullWidth />
+        {error ? <FriendzyErrorMessage message={error} /> : null}
+
+        <FriendzyButton label="Edit profile" onPress={() => {}} variant="secondary" fullWidth disabled />
+        <FriendzyButton label="Settings" onPress={() => {}} variant="secondary" fullWidth disabled />
+        <Text style={styles.comingSoon}>Edit profile and Settings arrive in a later phase.</Text>
+
+        <FriendzyButton
+          label="Log out"
+          onPress={handleSignOut}
+          variant="ghost"
+          loading={signingOut}
+          fullWidth
+        />
       </ScrollView>
     </SafeAreaView>
   );
@@ -112,5 +162,11 @@ const styles = StyleSheet.create({
   statLabel: {
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.caption,
+  },
+  comingSoon: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    textAlign: 'center',
+    marginTop: -FriendzySpacing.sm,
   },
 });

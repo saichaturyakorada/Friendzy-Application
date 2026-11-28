@@ -10,6 +10,7 @@ import {
 import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { SampleDataNote } from '@/components/ui/sample-data-note';
+import { useAuth } from '@/context/auth-context';
 
 const outings = [
   { title: 'Dinner at the lavender cafe', when: 'Saturday, 7:00 PM' },
@@ -22,12 +23,16 @@ const activities = [
 ];
 
 export default function HomeScreen() {
+  const { user } = useAuth();
+  const metadataName = user?.user_metadata?.full_name as string | undefined;
+  const firstName = metadataName?.trim() || user?.email?.split('@')[0] || 'Sai';
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <SampleDataNote text="Sample data on this screen — groups and outings arrive in later phases." />
 
-        <Text style={styles.greeting}>Hi, Sai!</Text>
+        <Text style={styles.greeting}>Hi, {firstName}!</Text>
         <Text style={styles.subtitle}>Here's what's happening with your friends.</Text>
 
         <View style={styles.quickActions}>
