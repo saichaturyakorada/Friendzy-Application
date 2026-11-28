@@ -117,3 +117,11 @@
 - Wrapped the root layout in `AuthProvider`.
 - Updated `(app)/_layout.tsx`: when Supabase is configured it shows a spinner while checking the session and redirects to `/login` if nobody is signed in. While unconfigured it deliberately keeps the Phase 1 sample screens reachable, so the UI is not locked before setup.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh web server on port 8086: `/home` rendered all sample content and `/login` rendered the form, both with 0 console errors and no redirect. Live session persistence and the logged-out redirect are marked NEEDS TESTING until a real project is connected.
+
+## 2026-11-28 — Phase 2, Task 2.5 (wire auth screens)
+
+- Replaced the Phase 1 "UI preview only" messages in all three auth screens with real calls to `useAuth()`: `signIn`, `signUp` and `sendPasswordReset`. No placeholder success messages remain (`grep` confirmed no "UI preview only" in `src/`).
+- Each screen keeps the local validation, clears old messages before submitting, shows a spinner via `FriendzyButton loading`, and routes to `/home` after a successful login or a signup that returns a session.
+- Signup passes the entered name through to user metadata; if Supabase requires email confirmation, the screen shows a green "check your email" note instead of entering the app.
+- Success notes now use the green `success` token; errors use `FriendzyErrorMessage`.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8087: empty-field errors still work on all three screens; valid submissions now show the honest "Supabase is not configured..." error instead of a fake success; 0 console errors. Actual signup/login/reset are NEEDS TESTING until a real project and `.env.local` exist.

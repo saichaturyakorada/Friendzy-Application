@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,14 +13,18 @@ import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
+import { useAuth } from '@/context/auth-context';
 
 export default function LoginScreen() {
+  const router = useRouter();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleLogin() {
+  async function handleLogin() {
     setNote(null);
 
     if (!email.trim() || !password) {
@@ -33,7 +37,24 @@ export default function LoginScreen() {
     }
 
     setError(null);
-    setNote('UI preview only — Supabase login will be connected in Phase 2.');
+    setSubmitting(true);
+
+    try {
+      const result = await signIn(email.trim(), password);
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (result.message) {
+        setNote(result.message);
+        return;
+      }
+
+      router.replace('/home');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -65,7 +86,12 @@ export default function LoginScreen() {
           {error ? <FriendzyErrorMessage message={error} /> : null}
           {note ? <Text style={styles.note}>{note}</Text> : null}
 
-          <FriendzyButton label="Log in" onPress={handleLogin} fullWidth />
+          <FriendzyButton
+            label="Log in"
+            onPress={handleLogin}
+            loading={submitting}
+            fullWidth
+          />
 
           <Link href="/forgot-password" style={styles.forgotLink}>
             Forgot password?
@@ -114,7 +140,7 @@ const styles = StyleSheet.create({
     gap: FriendzySpacing.lg,
   },
   note: {
-    color: FriendzyColors.primaryDark,
+    color: FriendzyColors.success,
     fontSize: FriendzyFontSize.body,
     textAlign: 'center',
   },

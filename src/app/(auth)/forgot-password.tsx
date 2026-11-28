@@ -13,13 +13,16 @@ import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
+import { useAuth } from '@/context/auth-context';
 
 export default function ForgotPasswordScreen() {
+  const { sendPasswordReset } = useAuth();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSendLink() {
+  async function handleSendLink() {
     setNote(null);
 
     if (!email.trim()) {
@@ -32,7 +35,21 @@ export default function ForgotPasswordScreen() {
     }
 
     setError(null);
-    setNote('UI preview only — Supabase email reset will be connected in Phase 2.');
+    setSubmitting(true);
+
+    try {
+      const result = await sendPasswordReset(email.trim());
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (result.message) {
+        setNote(result.message);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -58,7 +75,12 @@ export default function ForgotPasswordScreen() {
           {error ? <FriendzyErrorMessage message={error} /> : null}
           {note ? <Text style={styles.note}>{note}</Text> : null}
 
-          <FriendzyButton label="Send reset link" onPress={handleSendLink} fullWidth />
+          <FriendzyButton
+            label="Send reset link"
+            onPress={handleSendLink}
+            loading={submitting}
+            fullWidth
+          />
         </FriendzyCard>
 
         <Link href="/login" style={styles.backLink}>
@@ -103,7 +125,7 @@ const styles = StyleSheet.create({
     gap: FriendzySpacing.lg,
   },
   note: {
-    color: FriendzyColors.primaryDark,
+    color: FriendzyColors.success,
     fontSize: FriendzyFontSize.body,
     textAlign: 'center',
   },

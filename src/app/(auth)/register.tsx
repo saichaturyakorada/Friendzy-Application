@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,16 +13,20 @@ import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
+import { useAuth } from '@/context/auth-context';
 
 export default function RegisterScreen() {
+  const router = useRouter();
+  const { signUp } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleRegister() {
+  async function handleRegister() {
     setNote(null);
 
     if (!name.trim() || !email.trim() || !password || !confirmPassword) {
@@ -43,7 +47,26 @@ export default function RegisterScreen() {
     }
 
     setError(null);
-    setNote('UI preview only — Supabase signup will be connected in Phase 2.');
+    setSubmitting(true);
+
+    try {
+      const result = await signUp(email.trim(), password, name.trim());
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      if (result.message) {
+        // Email confirmation is on: the account exists but we cannot enter
+        // the app until the user clicks the link in their inbox.
+        setNote(result.message);
+        return;
+      }
+
+      router.replace('/home');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -90,7 +113,12 @@ export default function RegisterScreen() {
           {error ? <FriendzyErrorMessage message={error} /> : null}
           {note ? <Text style={styles.note}>{note}</Text> : null}
 
-          <FriendzyButton label="Create account" onPress={handleRegister} fullWidth />
+          <FriendzyButton
+            label="Create account"
+            onPress={handleRegister}
+            loading={submitting}
+            fullWidth
+          />
         </FriendzyCard>
 
         <Text style={styles.footer}>
@@ -135,7 +163,7 @@ const styles = StyleSheet.create({
     gap: FriendzySpacing.lg,
   },
   note: {
-    color: FriendzyColors.primaryDark,
+    color: FriendzyColors.success,
     fontSize: FriendzyFontSize.body,
     textAlign: 'center',
   },
