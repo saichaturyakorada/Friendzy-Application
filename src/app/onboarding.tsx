@@ -38,14 +38,14 @@ export default function OnboardingScreen() {
 
   function handleNext() {
     if (isLastSlide) {
-      router.replace('/home');
+      router.replace('/login');
       return;
     }
     setSlideIndex(slideIndex + 1);
   }
 
   function handleSkip() {
-    router.replace('/home');
+    router.replace('/login');
   }
 
   return (

@@ -61,3 +61,12 @@
 - Verification: regenerated typed routes by restarting Expo; `npx.cmd tsc --noEmit` clean. Browser flow confirmed: `/` shows splash → `/onboarding` slide 1 → Next → Next → Get started → `/home` with tabs, 0 console errors.
 - Note: moving files while Metro was watching caused a temporary "unknown module 1268" cache error on the *old* server. Restarting Expo cleared it; source files were unaffected.
 - Follow-up fix: the web log warned that `useNativeDriver` is unsupported on web. Changed the splash animation to `useNativeDriver: Platform.OS !== 'web'`; TypeScript re-checked clean.
+
+## 2026-11-28 — Phase 1, Task 1.4 (authentication UI)
+
+- Added `src/app/(auth)/_layout.tsx` (headerless stack, no tabs) and screens `login.tsx`, `register.tsx`, `forgot-password.tsx`.
+- Forms use `FriendzyInput`, `FriendzyButton`, `FriendzyCard` and `FriendzyErrorMessage`. Validation is client-side only: required fields, email contains `@`, minimum 6-character password, matching confirmation. Valid submissions show a clearly-labelled "UI preview only" note; no Supabase calls exist yet.
+- Onboarding's Next/Skip/Get started now lead to `/login` so the UI flow is reachable.
+- Fixed a web hydration mismatch (server rendered light theme, client switched to dark) by pinning the root `ThemeProvider` to `DefaultTheme` and using `Colors.light` in both tab bars. This matches the light-only design.
+- Verification: Expo restarted to regenerate typed routes; `npx.cmd tsc --noEmit` clean. Browser checks: login empty-field error and success note, register empty/mismatch errors and success note, forgot-password empty error and success note, onboarding → `/login`. Final console checks: 0 errors on all screens.
+- Server log contained transient Metro "Failed to fetch"/hydration messages while pages were being bundled during rapid navigation; React recovered and the final rendered pages had no console errors.

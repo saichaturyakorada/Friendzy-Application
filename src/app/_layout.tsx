@@ -1,16 +1,15 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, ThemeProvider } from 'expo-router';
 import { Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
 
 // Keep the operating system splash visible until our own splash screen is ready.
 SplashScreen.preventAutoHideAsync();
 
+// FRIENDZY uses a light-only design. Fixing the theme (instead of reading the
+// device setting) also prevents server/client mismatches on web.
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
       <Slot />
     </ThemeProvider>
   );
