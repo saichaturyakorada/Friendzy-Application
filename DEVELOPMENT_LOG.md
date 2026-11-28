@@ -248,3 +248,13 @@
 - `npx.cmd tsc --noEmit` clean.
 - Verification on a fresh server (port 8104), 0 console errors: new local account showed the empty feed; creating a group, outing, poll, casting a vote and saving a place each appeared as its own line in newest-first order; returning from Explore refreshed the feed without a manual reload; a full page reload kept all five items; logout returned to `/login`.
 - All tabs now show real or clearly-labelled content. Supabase Phase 2 remains deferred; optional saved game history is not started.
+
+## 2026-11-28 — Phase 6L, Task G4 (saved game history)
+
+- Added a `local_game_rounds` table in `src/lib/local-db.ts` (user, game id, prompt text, optional quiz answer, timestamp) and `src/lib/local-game-history.ts` with `saveLocalGameRound()`, `listLocalGameHistory()` and `clearLocalGameHistory()`. Rows belong to the signed-in local account on this device.
+- Games now saves only prompts the user explicitly asks for (choosing a game or tapping "Next prompt"), not the random prompt shown on first load. This keeps "Clear history" honest: after clearing and reloading, the list stays empty until a new prompt is requested.
+- Added a "Recent prompts" section with game name, timestamp, prompt and quiz answer where relevant, plus a "Clear history" button and an honest empty state.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8107), 0 console errors: new local account; empty history; "Next prompt" added one Truth or Dare item; selecting Quick Quiz added a second item with its answer; reload kept both; "Clear history" emptied the list; reload after clearing stayed empty; logout returned to `/login`.
+- Note: the first server run hit a cached Metro "Requiring unknown module" error after recent source edits. A fresh server with `--clear` resolved it; source was unaffected. This matches earlier Metro hot-reload notes.
+- Phase 6L is now fully complete. Supabase Phase 2 remains deferred.

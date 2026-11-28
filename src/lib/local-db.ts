@@ -63,6 +63,15 @@ export type LocalPlaceFavouriteRow = {
   place_id: string;
 };
 
+export type LocalGameRoundRow = {
+  id: string;
+  user_id: string;
+  game_id: string;
+  prompt_text: string;
+  answer: string | null;
+  created_at: string;
+};
+
 export async function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
     databasePromise = (async () => {
@@ -145,6 +154,18 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
         );
 
         CREATE INDEX IF NOT EXISTS idx_local_place_favourites_user ON local_place_favourites(user_id);
+
+        CREATE TABLE IF NOT EXISTS local_game_rounds (
+          id TEXT PRIMARY KEY NOT NULL,
+          user_id TEXT NOT NULL,
+          game_id TEXT NOT NULL,
+          prompt_text TEXT NOT NULL,
+          answer TEXT,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (user_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_game_rounds_user ON local_game_rounds(user_id);
       `);
 
       return database;
