@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -7,32 +8,77 @@ import {
   FriendzyFontSize,
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
+import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
-import { SampleDataNote } from '@/components/ui/sample-data-note';
-
-const games = [
-  { name: 'Truth or Dare', detail: 'Classic party questions' },
-  { name: 'Would You Rather', detail: 'Pick one of two tricky choices' },
-  { name: 'Most Likely To', detail: 'Vote on your friends' },
-  { name: 'Quick Quiz', detail: 'Short questions, fast answers' },
-  { name: 'Random Questions', detail: 'Never the same game twice' },
-];
+import { GAME_DECKS, pickGamePrompt, type GameId, type GamePrompt } from '@/lib/local-games';
 
 export default function GamesScreen() {
+  const [selectedId, setSelectedId] = useState<GameId>('truth');
+  const [current, setCurrent] = useState<GamePrompt>(() => pickGamePrompt('truth', null));
+  const [round, setRound] = useState(1);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  const selectedDeck = GAME_DECKS.find((game) => game.id === selectedId) ?? GAME_DECKS[0];
+
+  function selectGame(id: GameId) {
+    setSelectedId(id);
+    setCurrent(pickGamePrompt(id, current.text));
+    setRound(1);
+    setShowAnswer(false);
+  }
+
+  function nextPrompt() {
+    setCurrent(pickGamePrompt(selectedId, current.text));
+    setRound((value) => value + 1);
+    setShowAnswer(false);
+  }
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <SampleDataNote text="Sample games — playable rounds and realtime play arrive in Phase 6." />
+        <Text style={styles.localNote}>
+          Prompts are built into the app — no internet, account or friends needed.
+        </Text>
 
         <Text style={styles.title}>Games</Text>
-        <Text style={styles.subtitle}>Pick one to play with your group.</Text>
+        <Text style={styles.subtitle}>Pick a game, then tap for a new prompt.</Text>
 
-        {games.map((game) => (
-          <FriendzyCard key={game.name} style={styles.gameCard}>
-            <Text style={styles.gameName}>{game.name}</Text>
-            <Text style={styles.gameDetail}>{game.detail}</Text>
-          </FriendzyCard>
-        ))}
+        <View style={styles.gameList}>
+          {GAME_DECKS.map((game) => (
+            <FriendzyButton
+              key={game.id}
+              label={game.name}
+              onPress={() => selectGame(game.id)}
+              variant={game.id === selectedId ? 'primary' : 'ghost'}
+            />
+          ))}
+        </View>
+
+        <FriendzyCard style={styles.promptCard}>
+          <Text style={styles.promptMeta}>
+            {selectedDeck.name} · round {round}
+          </Text>
+          <Text style={styles.gameDetail}>{selectedDeck.detail}</Text>
+          <Text style={styles.prompt}>{current.text}</Text>
+          {selectedDeck.id === 'quiz' && current.answer ? (
+            <View style={styles.answerArea}>
+              <FriendzyButton
+                label={showAnswer ? 'Hide answer' : 'Reveal answer'}
+                onPress={() => setShowAnswer((visible) => !visible)}
+                variant="secondary"
+                fullWidth
+              />
+              {showAnswer ? <Text style={styles.answer}>Answer: {current.answer}</Text> : null}
+            </View>
+          ) : null}
+        </FriendzyCard>
+
+        <FriendzyButton label="Next prompt" onPress={nextPrompt} fullWidth />
+
+        <Text style={styles.hint}>
+          Pass the device around, or use this with your group in person. Shared play between phones
+          needs a backend and is not available offline.
+        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -47,6 +93,11 @@ const styles = StyleSheet.create({
     padding: FriendzySpacing.lg,
     gap: FriendzySpacing.md,
   },
+  localNote: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    textAlign: 'center',
+  },
   title: {
     color: FriendzyColors.text,
     fontSize: FriendzyFontSize.heading,
@@ -57,17 +108,47 @@ const styles = StyleSheet.create({
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.bodyLarge,
   },
-  gameCard: {
-    gap: FriendzySpacing.xs,
+  gameList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: FriendzySpacing.sm,
     marginTop: FriendzySpacing.sm,
   },
-  gameName: {
-    color: FriendzyColors.text,
-    fontSize: FriendzyFontSize.bodyLarge,
+  promptCard: {
+    gap: FriendzySpacing.sm,
+    marginTop: FriendzySpacing.sm,
+  },
+  promptMeta: {
+    color: FriendzyColors.primary,
+    fontSize: FriendzyFontSize.caption,
     fontWeight: FriendzyFontWeight.semibold,
   },
   gameDetail: {
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.body,
+  },
+  prompt: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.title,
+    fontWeight: FriendzyFontWeight.semibold,
+    lineHeight: 30,
+    marginTop: FriendzySpacing.sm,
+  },
+  answerArea: {
+    gap: FriendzySpacing.sm,
+    marginTop: FriendzySpacing.md,
+  },
+  answer: {
+    color: FriendzyColors.success,
+    fontSize: FriendzyFontSize.bodyLarge,
+    fontWeight: FriendzyFontWeight.semibold,
+    textAlign: 'center',
+  },
+  hint: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    lineHeight: 18,
+    textAlign: 'center',
+    marginTop: FriendzySpacing.md,
   },
 });

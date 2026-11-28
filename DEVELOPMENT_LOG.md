@@ -221,3 +221,11 @@
 - Verification on fresh servers (ports 8100 and 8101), 0 console errors: signed up a new account; empty outings and polls states; one-option poll rejected with "Please enter at least two options."; created "Tea or coffee?"; voted once (Tea · 1 vote, 1 total); a second vote was refused; a full page reload kept the poll and vote.
 - Final pass (port 8101), 0 console errors: logged in, `/home`, `/groups`, `/explore`, `/games` and `/profile` all rendered with the correct sample/real labels; logout went to `/login`; a later visit to `/home` redirected to `/login`.
 - `npx.cmd tsc --noEmit` clean throughout. Phase 4L/5L is marked COMPLETED as an offline prototype; Supabase Phase 2 is still deferred.
+
+## 2026-11-28 — Phase 6L, Task G1 (playable offline games)
+
+- Added `src/lib/local-games.ts` with five built-in decks (Truth or Dare, Would You Rather, Most Likely To, Quick Quiz, Random Questions), eight prompts each, and `pickGamePrompt()` which avoids repeating the previous prompt when possible. No database, internet or account is used.
+- Replaced the static Games screen with real play: game selector chips, a current prompt card with deck name and round number, a "Next prompt" button, and a "Reveal answer"/"Hide answer" toggle for Quick Quiz. The screen honestly states that shared play between phones needs a backend.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8102), 0 console errors: signed up a local account; opened `/games`; saw a Truth or Dare prompt at round 1; "Next prompt" changed the prompt and advanced to round 2; selecting Quick Quiz reset to round 1 and showed a question; "Reveal answer" showed the answer and changed the button to "Hide answer"; selecting Would You Rather switched decks correctly; logout returned to `/login`.
+- Next: decide between saved game history or Explore polish.
