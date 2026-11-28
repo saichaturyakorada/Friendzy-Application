@@ -258,3 +258,15 @@
 - Verification on a fresh server (port 8107), 0 console errors: new local account; empty history; "Next prompt" added one Truth or Dare item; selecting Quick Quiz added a second item with its answer; reload kept both; "Clear history" emptied the list; reload after clearing stayed empty; logout returned to `/login`.
 - Note: the first server run hit a cached Metro "Requiring unknown module" error after recent source edits. A fresh server with `--clear` resolved it; source was unaffected. This matches earlier Metro hot-reload notes.
 - Phase 6L is now fully complete. Supabase Phase 2 remains deferred.
+
+## 2026-11-28 — Phase 7, live map and place search (web)
+
+- Developer chose OpenStreetMap (no API key, no billing) and web-first verification. No account, key or paid service was created.
+- Installed `leaflet` plus `@types/leaflet`. Added `src/types/css.d.ts` so TypeScript accepts the Leaflet stylesheet import.
+- Added `src/lib/live-places.ts`: `searchLivePlaces()` calls Nominatim (`format=jsonv2`, limit 6), requires at least 3 characters, and returns friendly errors for short queries, no results, failed responses or no internet. No key is sent.
+- Added platform-specific `src/components/explore/live-map.web.tsx` and `live-map.tsx`. Web uses Leaflet with free OpenStreetMap tiles and attribution; native shows an honest message that the embedded map is web-only for now.
+- Explore now has a "Live map and place search" section above the offline ideas: a search box, Search button, the map, a tappable list of real results, and validation messages. Offline ideas and favourites still work unchanged.
+- First web attempt returned 500: Leaflet referenced `window` during Expo Router's server render. Fixed by moving the Leaflet import into a browser-only dynamic `import()` inside `useEffect`. A fresh server with `--clear` then rendered normally. Metro also warns that Leaflet's CSS references local marker images; this is cosmetic and the map, tiles, marker and popup all worked in testing.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8109), 0 console errors: signed up; `/explore` showed a `.leaflet-container` with 8 loaded tiles; searched "Paris" and got real Nominatim results including Paris, France and Paris, Texas; the first result placed a marker and opened a popup; a 2-character query showed "Type at least 3 characters to search."; logout returned to `/login`.
+- Next: decide whether native map support is worth adding, or stop here.

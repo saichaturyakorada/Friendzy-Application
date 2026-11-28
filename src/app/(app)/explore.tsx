@@ -8,12 +8,14 @@ import {
   FriendzyFontSize,
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
+import LiveMap from '@/components/explore/live-map';
 import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
 import { listLocalFavouriteIds, setLocalFavourite } from '@/lib/local-favourites';
 import { filterPlaceIdeas, PLACE_CATEGORIES } from '@/lib/local-places';
+import { searchLivePlaces, type LivePlace } from '@/lib/live-places';
 
 export default function ExploreScreen() {
   const [search, setSearch] = useState('');
@@ -23,6 +25,12 @@ export default function ExploreScreen() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [liveQuery, setLiveQuery] = useState('');
+  const [livePlaces, setLivePlaces] = useState<LivePlace[]>([]);
+  const [selectedPlace, setSelectedPlace] = useState<LivePlace | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
 
   const loadFavourites = useCallback(async () => {
     try {
@@ -48,7 +56,20 @@ export default function ExploreScreen() {
       }
       await loadFavourites();
     } finally {
-      // Nothing else to clean up; the list reload handles the UI update.
+      // The list reload handles the UI update.
+    }
+  }
+
+  async function handleLiveSearch() {
+    setLiveError(null);
+    setLiveLoading(true);
+    try {
+      const result = await searchLivePlaces(liveQuery);
+      setLivePlaces(result.places);
+      setLiveError(result.error);
+      setSelectedPlace(result.places[0] ?? null);
+    } finally {
+      setLiveLoading(false);
     }
   }
 
@@ -60,10 +81,47 @@ export default function ExploreScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.localNote}>
-          Built-in ideas work offline. Live map search needs an API key and is not enabled.
+          Live map needs internet. Offline ideas below work with no connection.
         </Text>
 
         <Text style={styles.title}>Explore</Text>
+
+        <Text style={styles.sectionTitle}>Live map and place search</Text>
+        <Text style={styles.explain}>
+          Powered by OpenStreetMap — no API key. Please search politely; their free service has
+          rate limits.
+        </Text>
+        <FriendzyInput
+          placeholder="Search a real place..."
+          value={liveQuery}
+          onChangeText={setLiveQuery}
+          helper="Try a city, a landmark or a street."
+        />
+        <FriendzyButton
+          label="Search live places"
+          onPress={handleLiveSearch}
+          loading={liveLoading}
+          fullWidth
+        />
+        {liveError ? <FriendzyErrorMessage message={liveError} /> : null}
+
+        <LiveMap place={selectedPlace} />
+
+        {livePlaces.length > 0 ? (
+          <View style={styles.results}>
+            {livePlaces.map((place) => (
+              <FriendzyButton
+                key={place.id}
+                label={`${place.name} · ${place.detail}`}
+                onPress={() => setSelectedPlace(place)}
+                variant={selectedPlace?.id === place.id ? 'primary' : 'ghost'}
+                fullWidth
+              />
+            ))}
+          </View>
+        ) : null}
+
+        <Text style={styles.sectionTitle}>Offline ideas</Text>
         <FriendzyInput
           placeholder="Search place ideas..."
           value={search}
@@ -151,6 +209,14 @@ const styles = StyleSheet.create({
     fontSize: FriendzyFontSize.subtitle,
     fontWeight: FriendzyFontWeight.semibold,
     marginTop: FriendzySpacing.lg,
+  },
+  explain: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    lineHeight: 18,
+  },
+  results: {
+    gap: FriendzySpacing.sm,
   },
   categories: {
     flexDirection: 'row',

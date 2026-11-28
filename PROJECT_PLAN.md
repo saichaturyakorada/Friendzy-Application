@@ -76,6 +76,7 @@ Local limits stay the same: one device, no other voters, no live updates and no 
 - [x] Task G2: Polish Explore with searchable offline place ideas, category filters, details and locally saved favourites — COMPLETED (search, filter, save and reload persistence verified in browser)
 - [x] Task G3: Replace the Home sample activity feed with real actions from local groups, outings, polls, votes and saved places — COMPLETED (newest-first, focus refresh and reload persistence verified in browser)
 - [x] Task G4: Saved game history — COMPLETED (prompts requested by the user are stored locally, shown newest-first, and can be cleared; reload persistence verified)
+- [x] Task G5: Live map and place search on web using OpenStreetMap/Leaflet — COMPLETED (real tiles, marker popup, search results and validation verified; no API key needed). Native platforms show an honest web-only placeholder for the embedded map.
 
 Shared play between phones still needs a backend and is not part of this offline prototype.
 
