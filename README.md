@@ -1,0 +1,49 @@
+# FRIENDZY
+
+A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
+
+**Current status:** Phase 0 (project setup) — in progress. The app backend is not connected yet.
+
+## Project structure
+
+```
+friendzy-application/
+├── src/
+│   ├── app/          # Screens and navigation (Expo Router, file-based)
+│   ├── components/   # Reusable UI components (the design system will live here)
+│   ├── constants/    # Colors, spacing, typography
+│   ├── hooks/        # Reusable React hooks
+│   └── global.css    # Web-only font variables from the Expo template
+├── assets/           # Images, icons, splash artwork
+├── supabase/         # Database migrations (added in Phase 2)
+├── app.json          # Expo app configuration
+├── package.json      # Dependencies and commands
+└── tsconfig.json     # TypeScript configuration
+```
+
+The `@/` alias points to `src/`, so `@/components/button` means `src/components/button.tsx`.
+
+## Commands
+
+Run these in PowerShell from this folder:
+
+```powershell
+npm.cmd install       # install packages (only needed once, or after changes)
+npm.cmd start         # start the Expo development server
+npm.cmd run web       # open the app in a browser
+npm.cmd run android   # open on Android emulator / device
+npm.cmd run ios       # iOS simulator (requires macOS)
+npx.cmd tsc --noEmit  # check TypeScript types
+```
+
+> On this Windows machine, PowerShell blocks `npm.ps1` scripts. Use `npm.cmd` and `npx.cmd` instead. A newly opened terminal after installation may allow plain `npm`; the `.cmd` form always works.
+
+## Documentation
+
+- [PROJECT_PLAN.md](./PROJECT_PLAN.md) — phase-by-phase checklist and statuses
+- [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) — what was done and verified
+- [SETUP_GUIDE.md](./SETUP_GUIDE.md) — tool versions and setup/troubleshooting
+
+## Safety note
+
+Only public Supabase values (`EXPO_PUBLIC_SUPABASE_URL` and the **anon** key) will ever be placed in this app. The `service_role` key must never be committed or shipped in the app.

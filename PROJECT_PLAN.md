@@ -1,0 +1,60 @@
+# FRIENDZY — Project Plan
+
+Statuses: NOT STARTED · IN PROGRESS · NEEDS TESTING · COMPLETED · BLOCKED
+
+A phase only becomes COMPLETED after its checks are run and the result is recorded in DEVELOPMENT_LOG.md.
+
+## Phase 0 — Project analysis and environment setup — IN PROGRESS
+
+- [x] Inspect working directory (was empty)
+- [x] Check installed tools (Node, npm, npx, Git were missing)
+- [x] Install Node.js LTS and Git
+- [x] Verify versions
+- [x] Identify missing dependencies
+- [x] Create Expo SDK 58 project with Expo Router + TypeScript
+- [x] Present proposed project structure (see README.md)
+- [x] Create this practical development checklist
+- [ ] Configure app name, slug, scheme and lavender splash colors in `app.json`
+- [ ] Confirm the app starts and renders
+- [ ] Initialize Git and make the first commit
+- [ ] Explain the folder structure and first setup step to the developer
+
+## Phase 1 — UI foundation — NOT STARTED
+
+Theme, reusable UI components, splash, onboarding, login/register UI, bottom navigation, and Home/Groups/Explore/Games/Profile screens using clearly-labelled sample data.
+
+## Phase 2 — Supabase integration — NOT STARTED
+
+Create Supabase project, environment variables, client, profiles table, authentication, Row Level Security, signup/login/logout/session persistence.
+
+## Phase 3 — Group management — NOT STARTED
+
+Create/join groups, unique invite codes, members list, admin permissions, membership removal, leaving groups, group isolation policies. Test with two accounts.
+
+## Phase 4 — Outing planner — NOT STARTED
+
+Create/edit/cancel outings, upcoming and past lists, group linking, permissions.
+
+## Phase 5 — Live polling — NOT STARTED
+
+Poll tables, creation, voting with duplicate prevention, live results via Realtime, progress bars, expiry and closing.
+
+## Phase 6 — Explore and games — NOT STARTED
+
+Categories, secure place search integration with graceful fallback, place details, Truth or Dare, Would You Rather, Most Likely To, Quiz, Random Questions.
+
+## Phase 7 — Expenses and memories — NOT STARTED
+
+Expense splitting with correct rounding, balances, history, photo upload, galleries, Storage policies.
+
+## Phase 8 — Notifications and realtime — NOT STARTED
+
+Push tokens, Expo Notifications configuration, in-app notifications, real-time activity.
+
+## Phase 9 — Complete testing and security — NOT STARTED
+
+Every module, invalid inputs, loading/error states, offline behaviour, permissions, multiple users/groups, data isolation.
+
+## Phase 10 — Deployment — NOT STARTED
+
+App icon, splash, Android/iOS builds, store metadata, production environment variables, store submission guidance. Deployment is never claimed as complete unless actually performed.
