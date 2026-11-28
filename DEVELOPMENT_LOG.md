@@ -70,3 +70,14 @@
 - Fixed a web hydration mismatch (server rendered light theme, client switched to dark) by pinning the root `ThemeProvider` to `DefaultTheme` and using `Colors.light` in both tab bars. This matches the light-only design.
 - Verification: Expo restarted to regenerate typed routes; `npx.cmd tsc --noEmit` clean. Browser checks: login empty-field error and success note, register empty/mismatch errors and success note, forgot-password empty error and success note, onboarding → `/login`. Final console checks: 0 errors on all screens.
 - Server log contained transient Metro "Failed to fetch"/hydration messages while pages were being bundled during rapid navigation; React recovered and the final rendered pages had no console errors.
+
+## 2026-11-28 — Phase 1, Tasks 1.5 and 1.6 (main screens, verification)
+
+- Replaced both template tab bars with one shared `src/components/app-tabs.tsx` using `expo-router/ui` on all platforms. Five tabs: Home, Groups, Explore, Games, Profile. Deleted `app-tabs.web.tsx`.
+- Added a reusable `SampleDataNote` component so every placeholder screen is clearly labelled.
+- Replaced starter Home and Explore; added Groups, Games and Profile screens. All use the FRIENDZY design tokens and reusable components.
+- Fixed two type issues: `compass.fill` is not a valid SF Symbol (changed to `map.fill`) and tab `href` needs Expo Router's `Href` type.
+- Active tab highlighting is derived from `usePathname()` through a separate `tabPath` prop (TabTrigger overwrites a prop named `href` when cloning its child). Verified in the DOM: the active tab's icon and label are purple (`rgb(124,92,252)`) and the other four are grey.
+- Verification: `npx.cmd tsc --noEmit` clean. Browser checks on a fresh server: all five tabs navigate to the correct paths, all sample content renders, 0 console errors. Phase 1 marked COMPLETED.
+- Known limitation: the accessibility tree still reports `selected=false` for all tabs because `expo-router/ui`'s TabTrigger wrapper link does not expose our accessibility state as `aria-selected`. Visual selection works correctly.
+- Metro hot-reload occasionally reported "Requiring unknown module" after source edits; each time a freshly started dev server was clean. Source files were unaffected.

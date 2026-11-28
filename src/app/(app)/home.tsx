@@ -1,98 +1,113 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import {
+  FriendzyColors,
+  FriendzyFontWeight,
+  FriendzyFontSize,
+  FriendzySpacing,
+} from '@/constants/friendzy-theme';
+import { FriendzyButton } from '@/components/ui/button';
+import { FriendzyCard } from '@/components/ui/card';
+import { SampleDataNote } from '@/components/ui/sample-data-note';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const outings = [
+  { title: 'Dinner at the lavender cafe', when: 'Saturday, 7:00 PM' },
+  { title: 'Movie night', when: 'Next Friday, 8:30 PM' },
+];
+
+const activities = [
+  'Maya added a new poll: Weekend trip',
+  'Arjun paid for the cinema tickets',
+];
 
 export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <SampleDataNote text="Sample data on this screen — groups and outings arrive in later phases." />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Text style={styles.greeting}>Hi, Sai!</Text>
+        <Text style={styles.subtitle}>Here's what's happening with your friends.</Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <View style={styles.quickActions}>
+          <View style={styles.quickAction}>
+            <FriendzyButton label="New group" onPress={() => {}} variant="secondary" fullWidth />
+          </View>
+          <View style={styles.quickAction}>
+            <FriendzyButton label="Plan outing" onPress={() => {}} variant="secondary" fullWidth />
+          </View>
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Text style={styles.sectionTitle}>Upcoming outings</Text>
+        {outings.map((outing) => (
+          <FriendzyCard key={outing.title} style={styles.listCard}>
+            <Text style={styles.itemTitle}>{outing.title}</Text>
+            <Text style={styles.itemDetail}>{outing.when}</Text>
+          </FriendzyCard>
+        ))}
+
+        <Text style={styles.sectionTitle}>Pending polls</Text>
+        <FriendzyCard style={styles.listCard}>
+          <Text style={styles.itemTitle}>Where should we go this weekend?</Text>
+          <Text style={styles.itemDetail}>3 options · 4 of 6 friends voted</Text>
+        </FriendzyCard>
+
+        <Text style={styles.sectionTitle}>Recent activity</Text>
+        {activities.map((activity) => (
+          <FriendzyCard key={activity} style={styles.listCard}>
+            <Text style={styles.itemDetail}>{activity}</Text>
+          </FriendzyCard>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    backgroundColor: FriendzyColors.background,
+  },
+  content: {
+    padding: FriendzySpacing.lg,
+    gap: FriendzySpacing.md,
+  },
+  greeting: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.heading,
+    fontWeight: FriendzyFontWeight.bold,
+    marginTop: FriendzySpacing.sm,
+  },
+  subtitle: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.bodyLarge,
+  },
+  quickActions: {
     flexDirection: 'row',
+    gap: FriendzySpacing.md,
+    marginTop: FriendzySpacing.sm,
   },
-  safeArea: {
+  quickAction: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  sectionTitle: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.subtitle,
+    fontWeight: FriendzyFontWeight.semibold,
+    marginTop: FriendzySpacing.lg,
   },
-  title: {
-    textAlign: 'center',
+  listCard: {
+    gap: FriendzySpacing.xs,
   },
-  code: {
-    textTransform: 'uppercase',
+  itemTitle: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.bodyLarge,
+    fontWeight: FriendzyFontWeight.semibold,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  itemDetail: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.body,
+    lineHeight: 20,
   },
 });
