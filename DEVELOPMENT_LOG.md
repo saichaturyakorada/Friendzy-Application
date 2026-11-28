@@ -93,3 +93,12 @@
 - Updated README status (it was stale at Phase 0), project structure, PROJECT_PLAN task list and SETUP_GUIDE connection steps.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh web server: HTTP 200 on `/profile`, the page shows "Backend: not connected yet — see SETUP_GUIDE.md", 0 console errors. The app works without credentials.
 - Next step is Task 2.2 and requires the developer to create the free Supabase project and add the two public values locally.
+
+## 2026-11-28 — Phase 2, Task 2.3 (database migration prepared)
+
+- Checked for `.env.local` without reading or printing its contents: it is still missing, so Task 2.2 remains BLOCKED and no live Supabase connection was tested.
+- Confirmed no Supabase MCP tool is available in this environment, so the migration is designed to be applied by the developer in the Supabase SQL Editor. I cannot create tables or projects without their credentials/clicks.
+- Added `supabase/migrations/0001_profiles.sql`: creates `public.profiles` (id referencing `auth.users`, full_name, avatar_url, timestamps), an `updated_at` trigger, a `security definer` signup trigger that copies metadata into a profile, RLS enabled with three policies (select/insert/update own row only), and grants to `authenticated` only. It is idempotent so it can be re-run safely.
+- Added `src/lib/types.ts` with the matching `Profile` type for later screens.
+- Updated README, SETUP_GUIDE and PROJECT_PLAN. Task 2.3 is marked NEEDS TESTING because the SQL has not been applied to a real project yet.
+- Verification so far: `npx.cmd tsc --noEmit` clean (no runtime change). Real verification requires the developer to create the project, apply the SQL and add `.env.local`.

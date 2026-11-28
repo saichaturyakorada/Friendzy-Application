@@ -25,6 +25,8 @@ friendzy-application/
 
 The `@/` alias points to `src/`, so `@/components/button` means `src/components/button.tsx`.
 
+Database migrations live in `supabase/migrations/`. Apply them by pasting the SQL into the Supabase dashboard's SQL Editor — there is no automatic migration runner in this project.
+
 ## Commands
 
 Run these in PowerShell from this folder:

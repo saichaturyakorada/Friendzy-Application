@@ -53,3 +53,15 @@ When you are ready to connect it:
 6. Open the Profile tab. It should say **"Backend: connected ✓"** in green.
 
 Until those values are added, the app keeps running and the Profile tab says "Backend: not connected yet". Nothing is broken.
+
+## Database tables (Task 2.3)
+
+`supabase/migrations/0001_profiles.sql` is written but **not yet applied**. To apply it:
+
+1. In the Supabase dashboard open **SQL Editor → New query**.
+2. Open `supabase/migrations/0001_profiles.sql` in this folder, copy everything, and paste it into the query box.
+3. Click **Run**. You should see "Success. No rows returned".
+4. Check **Table Editor → profiles** — columns should be `id`, `full_name`, `avatar_url`, `created_at`, `updated_at`.
+5. Check that Row Level Security is enabled and three policies exist: view / insert / update own profile.
+
+The file is safe to run again if something goes wrong: it uses `IF NOT EXISTS` and `DROP POLICY IF EXISTS`.
