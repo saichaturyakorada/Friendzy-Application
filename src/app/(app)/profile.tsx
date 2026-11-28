@@ -61,7 +61,7 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <SampleDataNote text="These counters are sample data; real groups, outings and memories arrive in later phases." />
+        <SampleDataNote text="These counters are sample data; real group counts, outings and memories arrive later." />
         <Text style={styles.backendStatus}>
           {mode === 'local'
             ? 'Local device account — data stays on this device'

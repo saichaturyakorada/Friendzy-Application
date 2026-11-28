@@ -45,7 +45,7 @@ Create Supabase project, environment variables, client, profiles table, authenti
 
 Developer decision (2026-11-28): keep all work in the existing project folder and skip hosted Supabase setup for now. Tasks 2.2, 2.3 and 2.7 remain open until a backend is connected; the app runs in clearly-labelled sample mode.
 
-## Phase 2L — On-device SQLite backend — IN PROGRESS
+## Phase 2L — On-device SQLite backend — COMPLETED (local prototype)
 
 Local prototype path chosen by the developer: data is saved on this device only. It does NOT replace Supabase — there is no sync between phones, no server and no server-side security.
 
@@ -54,7 +54,9 @@ Local prototype path chosen by the developer: data is saved on this device only.
 - [x] Task L3: Add local auth actions (sign up, log in, log out, persisted session) — COMPLETED (service layer verified; screens not wired yet)
 - [x] Task L4: Connect the login/register screens and Profile to local auth — COMPLETED (end-to-end signup/login/logout/redirect verified in browser)
 - [x] Task L5: Add real local data for the first module (groups) — COMPLETED (create/list and reload persistence verified in browser)
-- [ ] Task L6: Verify the local flows end to end, update docs and mark Phase 2L COMPLETED — NOT STARTED
+- [x] Task L6: Verify the local flows end to end, update docs and mark Phase 2L COMPLETED — COMPLETED (all routes and protected tabs checked with a real local account)
+
+Phase 2L is complete as an offline prototype: data stays on this device only. Supabase Phase 2 is still deferred and remains IN PROGRESS.
 
 ## Phase 3 — Group management — NOT STARTED
 

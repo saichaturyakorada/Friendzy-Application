@@ -31,7 +31,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <SampleDataNote text="Sample data on this screen — groups and outings arrive in later phases." />
+        <SampleDataNote text="Sample outings and polls on this screen — your groups are saved locally." />
 
         <Text style={styles.greeting}>Hi, {firstName}!</Text>
         <Text style={styles.subtitle}>Here's what's happening with your friends.</Text>

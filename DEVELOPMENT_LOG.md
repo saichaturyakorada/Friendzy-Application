@@ -184,3 +184,13 @@
 - Verification on a fresh server (port 8095), 0 console errors throughout: signed up a new account; Home's "New group" button opened `/groups`; the empty state appeared; created "Weekend Crew" with a description and saw it in the list; a full page reload still showed the same group; logout returned to `/login`.
 - `npx.cmd tsc --noEmit` clean. Outings, polls, Explore and Games remain labelled sample data.
 - Next: Task L6, final end-to-end pass and documentation update for the local path.
+
+## 2026-11-28 — Phase 2L, Task L6 (final local verification)
+
+- Static checks: `npx.cmd tsc --noEmit` clean; `npx.cmd expo install --check` → "Dependencies are up to date"; `git status --short` clean at `dce76d6` before this documentation update.
+- Confirmed the Groups screen no longer contains any `SampleDataNote` or "Sample groups" text.
+- Fresh server (port 8096), logged-out pass, 0 console errors: `/`, `/onboarding`, `/login`, `/register` and `/forgot-password` rendered at their expected paths; `/home` redirected to `/login` as designed.
+- Same session after signing up, 0 console errors: `/home`, `/groups`, `/explore`, `/games` and `/profile` all rendered with the real user name and the local-device status. The Groups screen showed its empty state and device-only note.
+- Corrected two now-inaccurate labels: Home says "Sample outings and polls ... your groups are saved locally" and Profile says "real group counts, outings and memories arrive later". Rechecked on a fresh server (port 8097) after signing up again: all three pages rendered correctly with 0 console errors.
+- Known harmless issue unchanged: Metro warns that `@noble/hashes` falls back to file-based resolution of its internal `crypto` module. It does not affect behaviour or the browser console.
+- Phase 2L is marked COMPLETED as an offline prototype. Supabase Phase 2 (Tasks 2.2–2.7) stays IN PROGRESS/deferred; no keys or account were created.
