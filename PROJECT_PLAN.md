@@ -45,6 +45,17 @@ Create Supabase project, environment variables, client, profiles table, authenti
 
 Developer decision (2026-11-28): keep all work in the existing project folder and skip hosted Supabase setup for now. Tasks 2.2, 2.3 and 2.7 remain open until a backend is connected; the app runs in clearly-labelled sample mode.
 
+## Phase 2L — On-device SQLite backend — IN PROGRESS
+
+Local prototype path chosen by the developer: data is saved on this device only. It does NOT replace Supabase — there is no sync between phones, no server and no server-side security.
+
+- [x] Task L1: Install Expo-compatible `expo-sqlite`, add the config plugin and make the web worker resolve its `.wasm` file — COMPLETED
+- [x] Task L2: Create `src/lib/local-db.ts` with the user/session tables and verify a real insert/read/delete — COMPLETED
+- [ ] Task L3: Add local auth actions (sign up, log in, log out, persisted session) — NOT STARTED
+- [ ] Task L4: Connect the login/register screens and Profile to local auth — NOT STARTED
+- [ ] Task L5: Add real local data for the first module (groups) — NOT STARTED
+- [ ] Task L6: Verify the local flows end to end, update docs and mark Phase 2L COMPLETED — NOT STARTED
+
 ## Phase 3 — Group management — NOT STARTED
 
 Create/join groups, unique invite codes, members list, admin permissions, membership removal, leaving groups, group isolation policies. Test with two accounts.

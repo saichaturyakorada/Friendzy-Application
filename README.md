@@ -2,7 +2,7 @@
 
 A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
 
-**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS. The backend is not connected yet; by developer choice all work stays local in this folder for now, so the app runs in clearly-labelled sample mode.
+**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — IN PROGRESS. The app runs in clearly-labelled sample mode while the local database is wired up.
 
 ## Project structure
 
@@ -14,12 +14,13 @@ friendzy-application/
 │   ├── constants/    # Colors, spacing, typography
 │   ├── context/      # App-wide state (signed-in user)
 │   ├── hooks/        # Reusable React hooks
-│   ├── lib/          # Supabase client and other service helpers
+│   ├── lib/          # Supabase client and on-device SQLite helpers
 │   └── global.css    # Web-only font variables from the Expo template
 ├── assets/           # Images, icons, splash artwork
 ├── .env.example      # Template for the two public Supabase values
 ├── supabase/         # Database migrations (added in Phase 2)
 ├── app.json          # Expo app configuration
+├── metro.config.js   # Adds .wasm support required by expo-sqlite on web
 ├── package.json      # Dependencies and commands
 └── tsconfig.json     # TypeScript configuration
 ```
@@ -27,6 +28,8 @@ friendzy-application/
 The `@/` alias points to `src/`, so `@/components/button` means `src/components/button.tsx`.
 
 Database migrations live in `supabase/migrations/`. Apply them by pasting the SQL into the Supabase dashboard's SQL Editor — there is no automatic migration runner in this project.
+
+The app also has an on-device SQLite path (`src/lib/local-db.ts`). It saves data on this device only — no account, no server and no sync between friends' phones — and does not replace Supabase.
 
 ## Commands
 

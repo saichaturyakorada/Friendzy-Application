@@ -144,3 +144,12 @@
 - Expo noted it loaded `.env.local` and exported the two `EXPO_PUBLIC_` names, but both values are blank, so `isSupabaseConfigured` stays false and the app keeps its sample-mode behaviour.
 - Browser check on a fresh server (port 8089): all 10 routes rendered at the expected paths — `/`, `/onboarding`, `/login`, `/register`, `/forgot-password`, `/home`, `/groups`, `/explore`, `/games`, `/profile` — with non-empty content and 0 console errors.
 - Phase 2 remains IN PROGRESS by design. Live backend verification is deferred, not failed.
+
+## 2026-11-28 — Phase 2L, Tasks L1–L2 (local SQLite installed and verified)
+
+- Installed `expo-sqlite@58.0.18` with `npx.cmd expo install expo-sqlite`. It added the `expo-sqlite` config plugin to `app.json`; `npx.cmd expo install --check` reports "Dependencies are up to date". The 3 pre-existing moderate minimatch findings remain — `npm audit fix --force` was not run because it would downgrade Expo.
+- Added `src/lib/local-db.ts`: opens `friendzy.db` once via a cached promise, creates `local_users` (unique email, password hash + salt, created_at) and a one-row `local_session` table, and clears the cache so a failed open can be retried.
+- Added a temporary `src/app/local-db-test.tsx` route to exercise real I/O, and removed it after the check passed. No dev-only route remains.
+- Web bundling first failed with HTTP 500: Metro could not resolve `./wa-sqlite/wa-sqlite.wasm` from `expo-sqlite/web/worker.ts`. Root cause: Expo's default `resolver.assetExts` includes `db` but not `wasm`. Added `metro.config.js` that extends Expo's defaults and appends `wasm`; this is required for the SQLite web worker.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8091 (reached via `127.0.0.1`): `/local-db-test` showed `SQLITE_OK: inserted and read one row` with 0 console errors, proving the database opens and can write/read/delete on web.
+- Next: Task L3, local auth actions with a persisted session. Supabase Tasks 2.2–2.7 remain open.
