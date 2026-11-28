@@ -20,9 +20,16 @@ A phase only becomes COMPLETED after its checks are run and the result is record
 - [x] Initialize Git and make the first commit
 - [x] Explain the folder structure and first setup step to the developer
 
-## Phase 1 — UI foundation — NOT STARTED
+## Phase 1 — UI foundation — IN PROGRESS
 
 Theme, reusable UI components, splash, onboarding, login/register UI, bottom navigation, and Home/Groups/Explore/Games/Profile screens using clearly-labelled sample data.
+
+- [x] Task 1.1: Create FRIENDZY design tokens (`src/constants/friendzy-theme.ts`)
+- [ ] Task 1.2: Build reusable UI components (Button, Input, Card, Loading, Empty/Error states)
+- [ ] Task 1.3: Splash and onboarding screens
+- [ ] Task 1.4: Login and registration UI (no backend yet)
+- [ ] Task 1.5: Bottom navigation and the five main screens with labelled sample data
+- [ ] Task 1.6: Verify layouts and navigation, then mark Phase 1 COMPLETED
 
 ## Phase 2 — Supabase integration — NOT STARTED
 

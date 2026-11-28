@@ -35,3 +35,10 @@
 - `npm audit`: 3 moderate findings. `minimatch` (via `@expo/fingerprint`, used by Expo SDK 58) has a potential denial-of-service issue. npm's suggested "fix" downgrades to Expo 52 (breaking change), so we did **not** apply it. Review again before Phase 2; low risk for this local project.
 - The running dev server was started with `CI=1`, which disables watch-mode reloads. Restart with plain `npm.cmd start` for normal development.
 - Starter screens still contain Expo sample content; they are replaced in Phase 1.
+
+## 2026-11-28 — Phase 1, Task 1.1 (design tokens)
+
+- Added `src/constants/friendzy-theme.ts` with named colours (lavender/purple primary, light backgrounds, dark grey text), spacing, corner radii, font sizes/weights and subtle card/button shadows.
+- Left the template's `src/constants/theme.ts` untouched so existing themed components keep working. The old theme is used only by starter components; new FRIENDZY components will import the new tokens.
+- Verified with `npx.cmd tsc --noEmit` → clean, exit code 0.
+- Visual testing will happen in Task 1.2 when real components start using these tokens.
