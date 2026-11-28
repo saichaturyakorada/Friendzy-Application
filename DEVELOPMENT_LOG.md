@@ -108,3 +108,12 @@
 - A verification server log reported "1 package may need updating". `npx.cmd expo install --check` confirmed Expo SDK 58 expects `@react-native-async-storage/async-storage@2.2.0`, while the first install had picked the newer 3.1.1.
 - Pinned the compatible version with `npm.cmd install @react-native-async-storage/async-storage@2.2.0 --save-exact`. Re-ran `npx.cmd expo install --check` → "Dependencies are up to date"; `npx.cmd tsc --noEmit` → clean.
 - The Supabase auth storage API is the same (`getItem`/`setItem`/`removeItem`), so `src/lib/supabase.ts` did not need changes. This prevents future native build problems.
+
+## 2026-11-28 — Phase 2, Task 2.4 (auth provider and route protection)
+
+- Re-checked for `.env.local` without reading values: still missing, so live Supabase testing remains blocked. Continued with code that can be verified offline.
+- Added `src/context/auth-context.tsx`: one `AuthProvider` holding `session`/`user`, a `loading` flag, and four actions (`signIn`, `signUp`, `signOut`, `sendPasswordReset`). It reads the saved session on mount and subscribes to `onAuthStateChange`. When Supabase is not configured every action returns a clear error instead of crashing.
+- `signUp` passes `full_name` into user metadata so the database trigger can copy it into `profiles`. If email confirmation is enabled and no session is returned, it surfaces a "check your email" message.
+- Wrapped the root layout in `AuthProvider`.
+- Updated `(app)/_layout.tsx`: when Supabase is configured it shows a spinner while checking the session and redirects to `/login` if nobody is signed in. While unconfigured it deliberately keeps the Phase 1 sample screens reachable, so the UI is not locked before setup.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh web server on port 8086: `/home` rendered all sample content and `/login` rendered the form, both with 0 console errors and no redirect. Live session persistence and the logged-out redirect are marked NEEDS TESTING until a real project is connected.

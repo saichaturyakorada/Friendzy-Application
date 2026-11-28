@@ -38,7 +38,7 @@ Create Supabase project, environment variables, client, profiles table, authenti
 - [x] Task 2.1: Install Supabase SDK, add `.env.example` and a shared client that tolerates missing settings
 - [ ] Task 2.2: Create the free Supabase project and put the two public values in local `.env.local` — BLOCKED (no `.env.local` found)
 - [ ] Task 2.3: Create the `profiles` table, signup trigger and Row Level Security policies — NEEDS TESTING (SQL prepared in `supabase/migrations/0001_profiles.sql`, not applied yet)
-- [ ] Task 2.4: Add an auth provider with session persistence and protected routes
+- [ ] Task 2.4: Add an auth provider with session persistence and protected routes — NEEDS TESTING (code done; live session/redirect path requires `.env.local`)
 - [ ] Task 2.5: Connect login, register and password-reset screens to Supabase Auth
 - [ ] Task 2.6: Verify signup / login / logout / session persistence, then mark Phase 2 COMPLETED
 

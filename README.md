@@ -12,6 +12,7 @@ friendzy-application/
 │   ├── app/          # Screens and navigation (Expo Router, file-based)
 │   ├── components/   # Reusable UI components (the design system will live here)
 │   ├── constants/    # Colors, spacing, typography
+│   ├── context/      # App-wide state (signed-in user)
 │   ├── hooks/        # Reusable React hooks
 │   ├── lib/          # Supabase client and other service helpers
 │   └── global.css    # Web-only font variables from the Expo template
