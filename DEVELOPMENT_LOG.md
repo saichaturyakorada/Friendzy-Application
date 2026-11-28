@@ -174,3 +174,13 @@
 - Session persistence was checked separately with a full page reload on `/profile`: the same user and email remained, with 0 console errors.
 - A harmless Metro warning remains when `@noble/hashes` falls back to file-based resolution of its internal `crypto` module. It does not affect hashing or the browser console.
 - Next: Task L5, real local data for the first module (groups).
+
+## 2026-11-28 — Phase 2L, Task L5 (local groups)
+
+- Added a `local_groups` table to `src/lib/local-db.ts` with `owner_id`, name, description and created timestamp, plus an owner index. `CREATE TABLE IF NOT EXISTS` upgrades the existing database safely on next open.
+- Added `src/lib/local-groups.ts` with `listLocalGroups()` and `createLocalGroup()`. Groups belong to the current local user; the list is ordered newest first and never shows another account's groups.
+- Replaced the Phase 1 sample groups in `src/app/(app)/groups.tsx`: the screen now has a real create form, a loading state, an empty state, red errors, and cards read from SQLite. It clearly says groups stay on this device only and shows "1 member · on this device" instead of pretending friends joined.
+- Home's "New group" button now opens `/groups` instead of doing nothing.
+- Verification on a fresh server (port 8095), 0 console errors throughout: signed up a new account; Home's "New group" button opened `/groups`; the empty state appeared; created "Weekend Crew" with a description and saw it in the list; a full page reload still showed the same group; logout returned to `/login`.
+- `npx.cmd tsc --noEmit` clean. Outings, polls, Explore and Games remain labelled sample data.
+- Next: Task L6, final end-to-end pass and documentation update for the local path.

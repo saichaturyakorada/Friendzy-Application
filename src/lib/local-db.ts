@@ -25,6 +25,14 @@ export type LocalSessionRow = {
   user_id: string;
 };
 
+export type LocalGroupRow = {
+  id: string;
+  owner_id: string;
+  name: string;
+  description: string;
+  created_at: string;
+};
+
 export async function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
     databasePromise = (async () => {
@@ -46,6 +54,17 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
           id INTEGER PRIMARY KEY CHECK (id = 1),
           user_id TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS local_groups (
+          id TEXT PRIMARY KEY NOT NULL,
+          owner_id TEXT NOT NULL,
+          name TEXT NOT NULL,
+          description TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (owner_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_groups_owner ON local_groups(owner_id);
       `);
 
       return database;

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,6 +24,7 @@ const activities = [
 ];
 
 export default function HomeScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const firstName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Friend';
 
@@ -36,7 +38,12 @@ export default function HomeScreen() {
 
         <View style={styles.quickActions}>
           <View style={styles.quickAction}>
-            <FriendzyButton label="New group" onPress={() => {}} variant="secondary" fullWidth />
+            <FriendzyButton
+              label="New group"
+              onPress={() => router.push('/groups')}
+              variant="secondary"
+              fullWidth
+            />
           </View>
           <View style={styles.quickAction}>
             <FriendzyButton label="Plan outing" onPress={() => {}} variant="secondary" fullWidth />

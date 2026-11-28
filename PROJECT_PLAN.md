@@ -53,7 +53,7 @@ Local prototype path chosen by the developer: data is saved on this device only.
 - [x] Task L2: Create `src/lib/local-db.ts` with the user/session tables and verify a real insert/read/delete — COMPLETED
 - [x] Task L3: Add local auth actions (sign up, log in, log out, persisted session) — COMPLETED (service layer verified; screens not wired yet)
 - [x] Task L4: Connect the login/register screens and Profile to local auth — COMPLETED (end-to-end signup/login/logout/redirect verified in browser)
-- [ ] Task L5: Add real local data for the first module (groups) — NOT STARTED
+- [x] Task L5: Add real local data for the first module (groups) — COMPLETED (create/list and reload persistence verified in browser)
 - [ ] Task L6: Verify the local flows end to end, update docs and mark Phase 2L COMPLETED — NOT STARTED
 
 ## Phase 3 — Group management — NOT STARTED

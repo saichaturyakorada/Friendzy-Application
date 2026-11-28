@@ -2,7 +2,7 @@
 
 A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
 
-**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — IN PROGRESS. Local sign-up, login and logout work offline; the tab screens require a local login. Content still uses clearly-labelled sample data.
+**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — IN PROGRESS. Local sign-up/login/logout and saved groups work offline; the tab screens require a local login. Outings, polls, places and games still use clearly-labelled sample data.
 
 ## Project structure
 
