@@ -202,3 +202,12 @@
 - `npx.cmd tsc --noEmit` clean.
 - Verified with a temporary `/local-outing-test` screen (removed afterwards), 0 console errors: signed up a fresh account, empty list, created a group, created a trimmed outing linked to that group, list showed 1 outing with the correct group name, and empty title, empty "when" and a foreign group id were all rejected.
 - Next: Task O2, wire Home to these real outings.
+
+## 2026-11-28 — Phase 4L/5L, Task O2 (Home uses real outings)
+
+- Rewrote `src/app/(app)/home.tsx`: the sample outing cards are gone. Home now loads saved outings with `listLocalOutings()` and the user's groups with `listLocalGroups()`, with a loading spinner, empty state and red error message.
+- "Plan outing" opens a form with title, free-form "when" text and optional notes. If the user has groups, they appear as tappable chips; the selected group is saved as the outing's `group_id`. A hint explains that a group must exist first to link one.
+- The sample-data note now says only polls and activity are samples; groups and outings are saved locally. The poll and activity sections are unchanged and still labelled.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8099), 0 console errors: signed up a new account; Home showed the empty outings state; created "Weekend Crew" on the Groups screen; opened "Plan outing", filled the form, selected the group chip and saved; the card showed "Coffee walk / Saturday, 9:00 AM / Group: Weekend Crew / Bring a friend"; a full page reload kept the same outing; saving an empty form showed "Please enter an outing title."; logout returned to `/login`.
+- Next: Task O3, add poll and vote tables with one-vote-per-person services.
