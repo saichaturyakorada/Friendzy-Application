@@ -33,6 +33,17 @@ export type LocalGroupRow = {
   created_at: string;
 };
 
+export type LocalOutingRow = {
+  id: string;
+  owner_id: string;
+  group_id: string | null;
+  group_name: string | null;
+  title: string;
+  when_text: string;
+  notes: string;
+  created_at: string;
+};
+
 export async function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
     databasePromise = (async () => {
@@ -65,6 +76,20 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
         );
 
         CREATE INDEX IF NOT EXISTS idx_local_groups_owner ON local_groups(owner_id);
+
+        CREATE TABLE IF NOT EXISTS local_outings (
+          id TEXT PRIMARY KEY NOT NULL,
+          owner_id TEXT NOT NULL,
+          group_id TEXT,
+          title TEXT NOT NULL,
+          when_text TEXT NOT NULL,
+          notes TEXT NOT NULL DEFAULT '',
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (owner_id) REFERENCES local_users(id) ON DELETE CASCADE,
+          FOREIGN KEY (group_id) REFERENCES local_groups(id) ON DELETE SET NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_outings_owner ON local_outings(owner_id);
       `);
 
       return database;

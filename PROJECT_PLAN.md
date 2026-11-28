@@ -58,6 +58,16 @@ Local prototype path chosen by the developer: data is saved on this device only.
 
 Phase 2L is complete as an offline prototype: data stays on this device only. Supabase Phase 2 is still deferred and remains IN PROGRESS.
 
+## Phase 4L/5L — Local outings and polls — IN PROGRESS
+
+More offline modules built on the device-only SQLite backend. No account, server or sync is involved.
+
+- [x] Task O1: Add the `local_outings` table and a create/list service tied to the signed-in user and their groups — COMPLETED (verified with a temporary test screen, then removed)
+- [ ] Task O2: Replace Home's sample outings with real outings and a "Plan outing" form — NOT STARTED
+- [ ] Task O3: Add poll and vote tables with create/vote services, including one vote per person — NOT STARTED
+- [ ] Task O4: Replace Home's sample poll with real polls and working vote buttons — NOT STARTED
+- [ ] Task O5: Final end-to-end verification and documentation update — NOT STARTED
+
 ## Phase 3 — Group management — NOT STARTED
 
 Create/join groups, unique invite codes, members list, admin permissions, membership removal, leaving groups, group isolation policies. Test with two accounts.

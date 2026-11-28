@@ -194,3 +194,11 @@
 - Corrected two now-inaccurate labels: Home says "Sample outings and polls ... your groups are saved locally" and Profile says "real group counts, outings and memories arrive later". Rechecked on a fresh server (port 8097) after signing up again: all three pages rendered correctly with 0 console errors.
 - Known harmless issue unchanged: Metro warns that `@noble/hashes` falls back to file-based resolution of its internal `crypto` module. It does not affect behaviour or the browser console.
 - Phase 2L is marked COMPLETED as an offline prototype. Supabase Phase 2 (Tasks 2.2–2.7) stays IN PROGRESS/deferred; no keys or account were created.
+
+## 2026-11-28 — Phase 4L/5L, Task O1 (local outings service)
+
+- Added a `local_outings` table to `src/lib/local-db.ts` with owner, optional group link, title, free-form "when" text, notes and created timestamp. It uses `CREATE TABLE IF NOT EXISTS`, so the existing device database upgrades itself on next open.
+- Added `src/lib/local-outings.ts` with `listLocalOutings()` and `createLocalOuting()`. The list joins `local_groups` so it can show the linked group name, and only returns rows belonging to the current local user. Creation rejects an empty title or "when" value, and verifies an optional `groupId` belongs to the same user before saving.
+- `npx.cmd tsc --noEmit` clean.
+- Verified with a temporary `/local-outing-test` screen (removed afterwards), 0 console errors: signed up a fresh account, empty list, created a group, created a trimmed outing linked to that group, list showed 1 outing with the correct group name, and empty title, empty "when" and a foreign group id were all rejected.
+- Next: Task O2, wire Home to these real outings.
