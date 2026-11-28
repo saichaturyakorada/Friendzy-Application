@@ -59,6 +59,10 @@ export type LocalVoteCountRow = {
   count: number;
 };
 
+export type LocalPlaceFavouriteRow = {
+  place_id: string;
+};
+
 export async function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
     databasePromise = (async () => {
@@ -130,6 +134,17 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
 
         CREATE INDEX IF NOT EXISTS idx_local_polls_owner ON local_polls(owner_id);
         CREATE INDEX IF NOT EXISTS idx_local_votes_poll ON local_votes(poll_id);
+
+        CREATE TABLE IF NOT EXISTS local_place_favourites (
+          id TEXT PRIMARY KEY NOT NULL,
+          user_id TEXT NOT NULL,
+          place_id TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          UNIQUE (user_id, place_id),
+          FOREIGN KEY (user_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_place_favourites_user ON local_place_favourites(user_id);
       `);
 
       return database;

@@ -1,65 +1,126 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   FriendzyColors,
   FriendzyFontWeight,
   FriendzyFontSize,
-  FriendzyRadius,
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
+import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
+import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
-import { SampleDataNote } from '@/components/ui/sample-data-note';
-
-const categories = ['Restaurants', 'Cafes', 'Movies', 'Shopping', 'Activities', 'Hangout spots'];
-
-const places = [
-  { name: 'The Lavender Cafe', detail: 'Cafe · 4.6 · 1.2 km away' },
-  { name: 'Riverside Bowling', detail: 'Activities · 4.4 · 3 km away' },
-];
+import { listLocalFavouriteIds, setLocalFavourite } from '@/lib/local-favourites';
+import { filterPlaceIdeas, PLACE_CATEGORIES } from '@/lib/local-places';
 
 export default function ExploreScreen() {
   const [search, setSearch] = useState('');
+  const [category, setCategory] = useState<string>('All');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [favouriteIds, setFavouriteIds] = useState<string[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const visiblePlaces = places.filter((place) =>
-    place.name.toLowerCase().includes(search.toLowerCase()),
+  const loadFavourites = useCallback(async () => {
+    try {
+      setFavouriteIds(await listLocalFavouriteIds());
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not load saved places.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadFavourites();
+  }, [loadFavourites]);
+
+  async function handleToggle(placeId: string, saved: boolean) {
+    setError(null);
+    try {
+      const result = await setLocalFavourite(placeId, saved);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      await loadFavourites();
+    } finally {
+      // Nothing else to clean up; the list reload handles the UI update.
+    }
+  }
+
+  const visiblePlaces = filterPlaceIdeas(search, category).filter(
+    (place) => !savedOnly || favouriteIds.includes(place.id),
   );
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <SampleDataNote text="Sample places — real place search needs an API key in Phase 6." />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Text style={styles.localNote}>
+          Built-in ideas work offline. Live map search needs an API key and is not enabled.
+        </Text>
 
         <Text style={styles.title}>Explore</Text>
         <FriendzyInput
-          placeholder="Search places..."
+          placeholder="Search place ideas..."
           value={search}
           onChangeText={setSearch}
-          helper="Try typing a name from the list below."
+          helper="Try a name, a category or a word like “picnic”."
         />
 
         <Text style={styles.sectionTitle}>Categories</Text>
         <View style={styles.categories}>
-          {categories.map((category) => (
-            <View key={category} style={styles.chip}>
-              <Text style={styles.chipText}>{category}</Text>
-            </View>
+          {PLACE_CATEGORIES.map((item) => (
+            <FriendzyButton
+              key={item}
+              label={item}
+              onPress={() => setCategory(item)}
+              variant={item === category ? 'primary' : 'ghost'}
+            />
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Places to suggest</Text>
-        {visiblePlaces.map((place) => (
-          <FriendzyCard key={place.name} style={styles.placeCard}>
-            <Text style={styles.placeName}>{place.name}</Text>
-            <Text style={styles.placeDetail}>{place.detail}</Text>
-          </FriendzyCard>
-        ))}
+        <FriendzyButton
+          label={savedOnly ? 'Show all ideas' : 'Show saved only'}
+          onPress={() => setSavedOnly((value) => !value)}
+          variant={savedOnly ? 'primary' : 'secondary'}
+          fullWidth
+        />
 
-        {visiblePlaces.length === 0 ? (
-          <Text style={styles.noResults}>No sample places match that search.</Text>
+        {error ? <FriendzyErrorMessage message={error} /> : null}
+        {loading ? <ActivityIndicator color={FriendzyColors.primary} /> : null}
+
+        <Text style={styles.sectionTitle}>Places to suggest</Text>
+        {!loading && visiblePlaces.length === 0 ? (
+          <Text style={styles.noResults}>No ideas match that search or filter.</Text>
         ) : null}
+        {visiblePlaces.map((place) => {
+          const saved = favouriteIds.includes(place.id);
+          const expanded = expandedId === place.id;
+          return (
+            <FriendzyCard key={place.id} style={styles.placeCard}>
+              <Text style={styles.placeName}>{place.name}</Text>
+              <Text style={styles.placeCategory}>{place.category}</Text>
+              <Text style={styles.placeDetail}>{place.summary}</Text>
+              <View style={styles.cardActions}>
+                <FriendzyButton
+                  label={expanded ? 'Hide details' : 'Details'}
+                  onPress={() => setExpandedId(expanded ? null : place.id)}
+                  variant="ghost"
+                />
+                <FriendzyButton
+                  label={saved ? 'Remove' : 'Save'}
+                  onPress={() => handleToggle(place.id, !saved)}
+                  variant={saved ? 'primary' : 'secondary'}
+                />
+              </View>
+              {expanded ? <Text style={styles.tip}>Tip: {place.tip}</Text> : null}
+            </FriendzyCard>
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );
@@ -73,6 +134,11 @@ const styles = StyleSheet.create({
   content: {
     padding: FriendzySpacing.lg,
     gap: FriendzySpacing.md,
+  },
+  localNote: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    textAlign: 'center',
   },
   title: {
     color: FriendzyColors.text,
@@ -91,28 +157,34 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: FriendzySpacing.sm,
   },
-  chip: {
-    paddingHorizontal: FriendzySpacing.md,
-    paddingVertical: FriendzySpacing.sm,
-    borderRadius: FriendzyRadius.pill,
-    backgroundColor: FriendzyColors.primarySoft,
-  },
-  chipText: {
-    color: FriendzyColors.primaryDark,
-    fontSize: FriendzyFontSize.body,
-    fontWeight: FriendzyFontWeight.medium,
-  },
   placeCard: {
     gap: FriendzySpacing.xs,
+    marginTop: FriendzySpacing.sm,
   },
   placeName: {
     color: FriendzyColors.text,
     fontSize: FriendzyFontSize.bodyLarge,
     fontWeight: FriendzyFontWeight.semibold,
   },
+  placeCategory: {
+    color: FriendzyColors.primary,
+    fontSize: FriendzyFontSize.caption,
+    fontWeight: FriendzyFontWeight.semibold,
+  },
   placeDetail: {
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.body,
+  },
+  cardActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: FriendzySpacing.sm,
+    marginTop: FriendzySpacing.sm,
+  },
+  tip: {
+    color: FriendzyColors.success,
+    fontSize: FriendzyFontSize.body,
+    marginTop: FriendzySpacing.sm,
   },
   noResults: {
     color: FriendzyColors.textSecondary,

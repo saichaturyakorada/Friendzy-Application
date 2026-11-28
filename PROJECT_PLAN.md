@@ -70,10 +70,11 @@ More offline modules built on the device-only SQLite backend. No account, server
 
 Local limits stay the same: one device, no other voters, no live updates and no server-side security.
 
-## Phase 6L — Offline games — IN PROGRESS
+## Phase 6L — Offline games and Explore — COMPLETED
 
 - [x] Task G1: Add built-in prompt decks and make the Games screen playable offline (choose a game, next prompt, quiz answer reveal) — COMPLETED (verified in browser with a real local account)
-- [ ] Task G2: Decide whether to add saved game history or Explore polish next — NOT STARTED
+- [x] Task G2: Polish Explore with searchable offline place ideas, category filters, details and locally saved favourites — COMPLETED (search, filter, save and reload persistence verified in browser)
+- [ ] Task G3 (optional): Saved game history — NOT STARTED
 
 Shared play between phones still needs a backend and is not part of this offline prototype.
 

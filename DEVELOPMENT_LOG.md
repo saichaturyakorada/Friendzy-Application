@@ -229,3 +229,13 @@
 - `npx.cmd tsc --noEmit` clean.
 - Verification on a fresh server (port 8102), 0 console errors: signed up a local account; opened `/games`; saw a Truth or Dare prompt at round 1; "Next prompt" changed the prompt and advanced to round 2; selecting Quick Quiz reset to round 1 and showed a question; "Reveal answer" showed the answer and changed the button to "Hide answer"; selecting Would You Rather switched decks correctly; logout returned to `/login`.
 - Next: decide between saved game history or Explore polish.
+
+## 2026-11-28 — Phase 6L, Task G2 (offline Explore polish)
+
+- Added `src/lib/local-places.ts` with 12 built-in place ideas across six categories. These are honest suggestions, not fake map results: no distances, ratings or live data. `filterPlaceIdeas()` searches names, summaries and categories.
+- Added a `local_place_favourites` table in `src/lib/local-db.ts` (unique per user and place) and `src/lib/local-favourites.ts` with `listLocalFavouriteIds()` and `setLocalFavourite()`. Saved ideas belong to the current local account on this device.
+- Replaced `src/app/(app)/explore.tsx`: real search, tappable category chips, a "Show saved only" toggle, expandable details/tips, and Save/Remove buttons. The note says live map search needs an API key and is not enabled.
+- `npx.cmd tsc --noEmit` clean.
+- Verification on a fresh server (port 8103), 0 console errors: signed up a local account; searched "picnic" and saw only Community Park Picnic; selected the Cafes category and saw the two cafe ideas; expanded details and saw the tip; saved an idea (button changed to "Remove"); "Show saved only" showed just that idea; a full page reload kept it saved; logout returned to `/login`.
+- Browser-tool note: opening two tabs on the same origin at once makes expo-sqlite on web throw `createSyncAccessHandle` because only one tab can hold the storage handle. Verification was redone with a single tab. This is a test-tooling limitation, not an app bug.
+- Next: optional saved game history, or stop here.
