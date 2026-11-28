@@ -11,6 +11,7 @@ import {
 import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { SampleDataNote } from '@/components/ui/sample-data-note';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 const stats = [
   { label: 'Groups', value: '3' },
@@ -23,6 +24,11 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <SampleDataNote text="Sample profile — real account data arrives with Supabase in Phase 2." />
+        <Text style={styles.backendStatus}>
+          {isSupabaseConfigured
+            ? 'Backend: connected ✓'
+            : 'Backend: not connected yet — see SETUP_GUIDE.md'}
+        </Text>
 
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>SC</Text>
@@ -80,6 +86,12 @@ const styles = StyleSheet.create({
   email: {
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.body,
+    textAlign: 'center',
+  },
+  backendStatus: {
+    color: isSupabaseConfigured ? FriendzyColors.success : FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+    fontWeight: FriendzyFontWeight.medium,
     textAlign: 'center',
   },
   stats: {

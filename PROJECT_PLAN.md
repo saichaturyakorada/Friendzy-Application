@@ -31,9 +31,16 @@ Theme, reusable UI components, splash, onboarding, login/register UI, bottom nav
 - [x] Task 1.5: Bottom navigation and the five main screens with labelled sample data
 - [x] Task 1.6: Verify layouts and navigation, then mark Phase 1 COMPLETED
 
-## Phase 2 — Supabase integration — NOT STARTED
+## Phase 2 — Supabase integration — IN PROGRESS
 
 Create Supabase project, environment variables, client, profiles table, authentication, Row Level Security, signup/login/logout/session persistence.
+
+- [x] Task 2.1: Install Supabase SDK, add `.env.example` and a shared client that tolerates missing settings
+- [ ] Task 2.2: Create the free Supabase project and put the two public values in local `.env.local`
+- [ ] Task 2.3: Create the `profiles` table, signup trigger and Row Level Security policies
+- [ ] Task 2.4: Add an auth provider with session persistence and protected routes
+- [ ] Task 2.5: Connect login, register and password-reset screens to Supabase Auth
+- [ ] Task 2.6: Verify signup / login / logout / session persistence, then mark Phase 2 COMPLETED
 
 ## Phase 3 — Group management — NOT STARTED
 

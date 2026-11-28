@@ -2,7 +2,7 @@
 
 A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
 
-**Current status:** Phase 0 (project setup) — in progress. The app backend is not connected yet.
+**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS. The backend is not connected yet.
 
 ## Project structure
 
@@ -13,8 +13,10 @@ friendzy-application/
 │   ├── components/   # Reusable UI components (the design system will live here)
 │   ├── constants/    # Colors, spacing, typography
 │   ├── hooks/        # Reusable React hooks
+│   ├── lib/          # Supabase client and other service helpers
 │   └── global.css    # Web-only font variables from the Expo template
 ├── assets/           # Images, icons, splash artwork
+├── .env.example      # Template for the two public Supabase values
 ├── supabase/         # Database migrations (added in Phase 2)
 ├── app.json          # Expo app configuration
 ├── package.json      # Dependencies and commands

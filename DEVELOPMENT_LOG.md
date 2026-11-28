@@ -81,3 +81,15 @@
 - Verification: `npx.cmd tsc --noEmit` clean. Browser checks on a fresh server: all five tabs navigate to the correct paths, all sample content renders, 0 console errors. Phase 1 marked COMPLETED.
 - Known limitation: the accessibility tree still reports `selected=false` for all tabs because `expo-router/ui`'s TabTrigger wrapper link does not expose our accessibility state as `aria-selected`. Visual selection works correctly.
 - Metro hot-reload occasionally reported "Requiring unknown module" after source edits; each time a freshly started dev server was clean. Source files were unaffected.
+
+## 2026-11-28 — Phase 2, Task 2.1 (backend code preparation)
+
+- Asked the developer how to handle the Supabase account; they chose to prepare the code first and connect a project afterwards. No account or project was created and no credentials were invented.
+- Installed exact versions `@supabase/supabase-js@2.119.2` and `@react-native-async-storage/async-storage@3.1.1`. Did **not** run `npm audit fix --force` (it would downgrade Expo); the same 3 moderate minimatch findings remain.
+- Added `.env.example` with the two `EXPO_PUBLIC_` placeholders. Existing `.gitignore` already ignores `.env` and `.env*.local`.
+- Added `src/lib/supabase.ts`: one shared client that stays `null` when settings are missing, plus `isSupabaseConfigured` and a `getSupabase()` helper with a friendly error. Session persistence uses AsyncStorage.
+- Type error found and fixed: in this SDK version `storage` at the top level means *file storage*. The package source confirms session options belong under `auth`: `auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true }`.
+- Added a small backend status line to the Profile screen so the developer can see "not connected yet" turn into "connected ✓" after filling `.env.local`.
+- Updated README status (it was stale at Phase 0), project structure, PROJECT_PLAN task list and SETUP_GUIDE connection steps.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh web server: HTTP 200 on `/profile`, the page shows "Backend: not connected yet — see SETUP_GUIDE.md", 0 console errors. The app works without credentials.
+- Next step is Task 2.2 and requires the developer to create the free Supabase project and add the two public values locally.
