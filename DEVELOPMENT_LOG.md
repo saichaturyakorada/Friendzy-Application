@@ -17,10 +17,21 @@
 **Verification**
 - `npx.cmd tsc --noEmit` initially reported 3 errors caused by missing Expo-generated CSS type declarations (`expo-env.d.ts` / `.expo/types`) and one template `ref` typing mismatch. Re-check after the dev server generates types.
 
-**Files created so far**
-- `README.md`, `PROJECT_PLAN.md`, `DEVELOPMENT_LOG.md`, `SETUP_GUIDE.md`.
+**Fixes and configuration**
+- Running Expo generated `expo-env.d.ts` and `.expo/types`, which resolved both CSS declaration errors naturally.
+- Remaining `ref` type mismatch in `src/components/app-tabs.web.tsx` was fixed by typing the button with `Pressable`'s own props (`Omit<ComponentProps<typeof Pressable>, 'children'> & { children?: ReactNode; isFocused?: boolean }`). This is starter-tab code and will be replaced in Phase 1.
+- `app.json`: name `FRIENDZY`, slug `friendzy`, scheme `friendzy`, light interface style, lavender `#F5F2FF` splash/adaptive-icon background.
+- `.gitignore`: added `.env` so environment secrets cannot be committed.
+- Git initialised; local placeholder identity `Friendzy Developer <developer@localhost>` (change with `git config user.name/user.email` if desired). First commit: `94b4834`.
+
+**Verification (passed)**
+- `npx.cmd tsc --noEmit` → no output, exit code 0.
+- `Invoke-WebRequest http://localhost:8081` → HTTP 200, `text/html`.
+- In-app browser → starter UI rendered ("Welcome to Expo", Home/Explore tabs), 0 console errors.
+- Phase 0 marked COMPLETED in PROJECT_PLAN.md.
 
 ## Known issues
 
-- 3 moderate npm audit findings from template dependencies — to be reviewed before Phase 2.
-- TypeScript errors listed above — to be re-checked after the first Expo run.
+- `npm audit`: 3 moderate findings. `minimatch` (via `@expo/fingerprint`, used by Expo SDK 58) has a potential denial-of-service issue. npm's suggested "fix" downgrades to Expo 52 (breaking change), so we did **not** apply it. Review again before Phase 2; low risk for this local project.
+- The running dev server was started with `CI=1`, which disables watch-mode reloads. Restart with plain `npm.cmd start` for normal development.
+- Starter screens still contain Expo sample content; they are replaced in Phase 1.

@@ -4,7 +4,7 @@ Statuses: NOT STARTED · IN PROGRESS · NEEDS TESTING · COMPLETED · BLOCKED
 
 A phase only becomes COMPLETED after its checks are run and the result is recorded in DEVELOPMENT_LOG.md.
 
-## Phase 0 — Project analysis and environment setup — IN PROGRESS
+## Phase 0 — Project analysis and environment setup — COMPLETED
 
 - [x] Inspect working directory (was empty)
 - [x] Check installed tools (Node, npm, npx, Git were missing)
@@ -14,10 +14,11 @@ A phase only becomes COMPLETED after its checks are run and the result is record
 - [x] Create Expo SDK 58 project with Expo Router + TypeScript
 - [x] Present proposed project structure (see README.md)
 - [x] Create this practical development checklist
-- [ ] Configure app name, slug, scheme and lavender splash colors in `app.json`
-- [ ] Confirm the app starts and renders
-- [ ] Initialize Git and make the first commit
-- [ ] Explain the folder structure and first setup step to the developer
+- [x] Configure app name, slug, scheme and lavender splash colors in `app.json`
+- [x] Fix the starter template's TypeScript ref typing error
+- [x] Confirm the app starts and renders (HTTP 200, browser UI, no console errors)
+- [x] Initialize Git and make the first commit
+- [x] Explain the folder structure and first setup step to the developer
 
 ## Phase 1 — UI foundation — NOT STARTED
 

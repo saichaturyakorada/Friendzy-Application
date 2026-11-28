@@ -1,11 +1,6 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
+import type { ComponentProps, ReactNode } from 'react';
+
+import { Tabs, TabList, TabTrigger, TabSlot, TabListProps } from 'expo-router/ui';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
 
@@ -33,7 +28,14 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+// Pressable's own prop type keeps the `ref` compatible with React Native.
+// `isFocused` is extra information passed in by the tab trigger.
+type TabButtonProps = Omit<ComponentProps<typeof Pressable>, 'children'> & {
+  children?: ReactNode;
+  isFocused?: boolean;
+};
+
+export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   return (
     <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
