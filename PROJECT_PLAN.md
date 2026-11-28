@@ -36,12 +36,14 @@ Theme, reusable UI components, splash, onboarding, login/register UI, bottom nav
 Create Supabase project, environment variables, client, profiles table, authentication, Row Level Security, signup/login/logout/session persistence.
 
 - [x] Task 2.1: Install Supabase SDK, add `.env.example` and a shared client that tolerates missing settings
-- [ ] Task 2.2: Create the free Supabase project and put the two public values in local `.env.local` — BLOCKED (no `.env.local` found)
+- [ ] Task 2.2: Create the free Supabase project and put the two public values in local `.env.local` — DEFERRED (developer chose to work locally in this folder for now; no keys entered)
 - [ ] Task 2.3: Create the `profiles` table, signup trigger and Row Level Security policies — NEEDS TESTING (SQL prepared in `supabase/migrations/0001_profiles.sql`, not applied yet)
 - [ ] Task 2.4: Add an auth provider with session persistence and protected routes — NEEDS TESTING (code done; live session/redirect path requires `.env.local`)
 - [ ] Task 2.5: Connect login, register and password-reset screens to Supabase Auth — NEEDS TESTING (code done; live signup/login/reset requires `.env.local` and a project)
 - [ ] Task 2.6: Show real user name/email and working Log out on Profile, real name on Home — NEEDS TESTING (offline fallback verified)
 - [ ] Task 2.7: Verify signup / login / logout / session persistence live, then mark Phase 2 COMPLETED — BLOCKED (needs Supabase project, `.env.local` and applied migration)
+
+Developer decision (2026-11-28): keep all work in the existing project folder and skip hosted Supabase setup for now. Tasks 2.2, 2.3 and 2.7 remain open until a backend is connected; the app runs in clearly-labelled sample mode.
 
 ## Phase 3 — Group management — NOT STARTED
 

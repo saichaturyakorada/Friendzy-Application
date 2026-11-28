@@ -41,7 +41,7 @@ The `anon` key is safe for a client app **only** when Row Level Security is conf
 
 ## Supabase (Phase 2)
 
-**Status:** the client code is ready, but no Supabase project exists yet. No credentials have been invented or stored.
+**Status:** the client code is ready, but no Supabase project exists yet. The developer chose to work locally in this folder and defer hosted setup, so no credentials have been invented or stored. The steps below remain available for whenever a backend is wanted.
 
 When you are ready to connect it:
 

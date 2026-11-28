@@ -135,3 +135,12 @@
 - The three stat counters remain explicitly labelled as sample data.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8088: Profile renders the fallback name/email, both placeholder buttons report `disabled=true`, Log out shows the honest "Supabase is not configured..." error and stays on `/profile`, Home shows "Hi, Sai!", all with 0 console errors. Live logout and real account data are NEEDS TESTING.
 - Phase 2 cannot be marked COMPLETED: Task 2.7 requires the developer's Supabase project, `.env.local` and the applied migration.
+
+## 2026-11-28 — Local-only decision and final local verification
+
+- The developer chose to avoid hosted Supabase setup for now and keep all work in the existing folder `C:\Users\Sai Chaturya\Downloads\friendzy-application`. No account, project or keys were created. An empty `.env.local` was created from `.env.example`; `git check-ignore -v` confirms it is ignored (`.gitignore:35:.env*.local`).
+- Docker is not installed, so a local Supabase stack was not attempted (it would need permission to install Docker Desktop and the CLI). This option was explained to the developer, who chose local-only work instead.
+- Final local checks: `npx.cmd tsc --noEmit` clean; `npx.cmd expo install --check` → "Dependencies are up to date"; `git status --short` clean with HEAD at `34f4f42`.
+- Expo noted it loaded `.env.local` and exported the two `EXPO_PUBLIC_` names, but both values are blank, so `isSupabaseConfigured` stays false and the app keeps its sample-mode behaviour.
+- Browser check on a fresh server (port 8089): all 10 routes rendered at the expected paths — `/`, `/onboarding`, `/login`, `/register`, `/forgot-password`, `/home`, `/groups`, `/explore`, `/games`, `/profile` — with non-empty content and 0 console errors.
+- Phase 2 remains IN PROGRESS by design. Live backend verification is deferred, not failed.
