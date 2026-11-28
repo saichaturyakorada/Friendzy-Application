@@ -211,3 +211,13 @@
 - `npx.cmd tsc --noEmit` clean.
 - Verification on a fresh server (port 8099), 0 console errors: signed up a new account; Home showed the empty outings state; created "Weekend Crew" on the Groups screen; opened "Plan outing", filled the form, selected the group chip and saved; the card showed "Coffee walk / Saturday, 9:00 AM / Group: Weekend Crew / Bring a friend"; a full page reload kept the same outing; saving an empty form showed "Please enter an outing title."; logout returned to `/login`.
 - Next: Task O3, add poll and vote tables with one-vote-per-person services.
+
+## 2026-11-28 — Phase 4L/5L, Tasks O3–O5 (local polls and final pass)
+
+- Added `local_polls` (question, options stored as JSON, optional group link) and `local_votes` tables in `src/lib/local-db.ts`. A `UNIQUE (poll_id, voter_id)` rule in the database enforces one vote per local account even if the UI is bypassed.
+- Added `src/lib/local-polls.ts` with `listLocalPolls()`, `createLocalPoll()` and `voteLocalPoll()`. The list computes counts per option and the current user's own choice; creation requires a question and at least two non-empty options; voting checks poll ownership and option range, and turns a UNIQUE conflict into the friendly "You have already voted in this poll." message.
+- Home now has a third quick action, "New poll", with a form for a question and up to three options plus optional group chips. The sample poll card was replaced by real poll cards with one button per option, live counts, the user's selected option highlighted, and a "one vote per local account" note. Only the activity feed remains labelled sample data.
+- A double-submission issue appeared in the first browser test (one vote recorded, but the error message also showed). Added a `useRef` lock in `handleVote` so a second tap while the first vote is saving is ignored. Retested: a single click records the vote cleanly; clicking another option then shows the duplicate-vote error.
+- Verification on fresh servers (ports 8100 and 8101), 0 console errors: signed up a new account; empty outings and polls states; one-option poll rejected with "Please enter at least two options."; created "Tea or coffee?"; voted once (Tea · 1 vote, 1 total); a second vote was refused; a full page reload kept the poll and vote.
+- Final pass (port 8101), 0 console errors: logged in, `/home`, `/groups`, `/explore`, `/games` and `/profile` all rendered with the correct sample/real labels; logout went to `/login`; a later visit to `/home` redirected to `/login`.
+- `npx.cmd tsc --noEmit` clean throughout. Phase 4L/5L is marked COMPLETED as an offline prototype; Supabase Phase 2 is still deferred.

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,7 @@ import { SampleDataNote } from '@/components/ui/sample-data-note';
 import { useAuth } from '@/context/auth-context';
 import { listLocalGroups, type LocalGroup } from '@/lib/local-groups';
 import { createLocalOuting, listLocalOutings, type LocalOuting } from '@/lib/local-outings';
+import { createLocalPoll, listLocalPolls, voteLocalPoll, type LocalPoll } from '@/lib/local-polls';
 
 const activities = [
   'Maya added a new poll: Weekend trip',
@@ -29,26 +30,40 @@ export default function HomeScreen() {
   const firstName = user?.fullName?.trim() || user?.email?.split('@')[0] || 'Friend';
 
   const [outings, setOutings] = useState<LocalOuting[]>([]);
+  const [polls, setPolls] = useState<LocalPoll[]>([]);
   const [groups, setGroups] = useState<LocalGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+
+  const [showOutingForm, setShowOutingForm] = useState(false);
   const [title, setTitle] = useState('');
   const [whenText, setWhenText] = useState('');
   const [notes, setNotes] = useState('');
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [outingGroupId, setOutingGroupId] = useState<string | null>(null);
+  const [savingOuting, setSavingOuting] = useState(false);
+
+  const [showPollForm, setShowPollForm] = useState(false);
+  const [question, setQuestion] = useState('');
+  const [pollOptions, setPollOptions] = useState(['', '', '']);
+  const [pollGroupId, setPollGroupId] = useState<string | null>(null);
+  const [savingPoll, setSavingPoll] = useState(false);
+  const [votingId, setVotingId] = useState<string | null>(null);
+  // Blocks a second tap while the first vote is being saved.
+  const voteLock = useRef(false);
+
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const [savedOutings, savedGroups] = await Promise.all([
+      const [savedOutings, savedPolls, savedGroups] = await Promise.all([
         listLocalOutings(),
+        listLocalPolls(),
         listLocalGroups(),
       ]);
       setOutings(savedOutings);
+      setPolls(savedPolls);
       setGroups(savedGroups);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Could not load outings.');
+      setError(caught instanceof Error ? caught.message : 'Could not load your data.');
     } finally {
       setLoading(false);
     }
@@ -58,25 +73,60 @@ export default function HomeScreen() {
     void loadData();
   }, [loadData]);
 
-  async function handleSave() {
+  async function handleSaveOuting() {
     setError(null);
-    setSaving(true);
-
+    setSavingOuting(true);
     try {
-      const result = await createLocalOuting(title, whenText, notes, groupId);
+      const result = await createLocalOuting(title, whenText, notes, outingGroupId);
       if (result.error) {
         setError(result.error);
         return;
       }
-
       setTitle('');
       setWhenText('');
       setNotes('');
-      setGroupId(null);
-      setShowForm(false);
+      setOutingGroupId(null);
+      setShowOutingForm(false);
       await loadData();
     } finally {
-      setSaving(false);
+      setSavingOuting(false);
+    }
+  }
+
+  async function handleSavePoll() {
+    setError(null);
+    setSavingPoll(true);
+    try {
+      const result = await createLocalPoll(question, pollOptions, pollGroupId);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setQuestion('');
+      setPollOptions(['', '', '']);
+      setPollGroupId(null);
+      setShowPollForm(false);
+      await loadData();
+    } finally {
+      setSavingPoll(false);
+    }
+  }
+
+  async function handleVote(pollId: string, optionIndex: number) {
+    if (voteLock.current) return;
+    voteLock.current = true;
+    setError(null);
+    setVotingId(pollId);
+    try {
+      const result = await voteLocalPoll(pollId, optionIndex);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      await loadData();
+    } finally {
+      voteLock.current = false;
+      setVotingId(null);
     }
   }
 
@@ -85,7 +135,7 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled">
-        <SampleDataNote text="Sample polls and activity only — your groups and outings are saved locally." />
+        <SampleDataNote text="Sample activity only — your groups, outings and polls are saved locally." />
 
         <Text style={styles.greeting}>Hi, {firstName}!</Text>
         <Text style={styles.subtitle}>Here's what's happening with your friends.</Text>
@@ -101,9 +151,22 @@ export default function HomeScreen() {
           </View>
           <View style={styles.quickAction}>
             <FriendzyButton
-              label={showForm ? 'Close form' : 'Plan outing'}
+              label={showOutingForm ? 'Close' : 'Plan outing'}
               onPress={() => {
-                setShowForm((visible) => !visible);
+                setShowOutingForm((visible) => !visible);
+                setShowPollForm(false);
+                setError(null);
+              }}
+              variant="secondary"
+              fullWidth
+            />
+          </View>
+          <View style={styles.quickAction}>
+            <FriendzyButton
+              label={showPollForm ? 'Close' : 'New poll'}
+              onPress={() => {
+                setShowPollForm((visible) => !visible);
+                setShowOutingForm(false);
                 setError(null);
               }}
               variant="secondary"
@@ -112,8 +175,9 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {showForm ? (
+        {showOutingForm ? (
           <FriendzyCard style={styles.form}>
+            <Text style={styles.formTitle}>Plan an outing</Text>
             <FriendzyInput
               label="Outing title"
               placeholder="e.g. Coffee walk"
@@ -140,9 +204,11 @@ export default function HomeScreen() {
                   {groups.map((group) => (
                     <FriendzyButton
                       key={group.id}
-                      label={groupId === group.id ? `✓ ${group.name}` : group.name}
-                      onPress={() => setGroupId((current) => (current === group.id ? null : group.id))}
-                      variant={groupId === group.id ? 'primary' : 'ghost'}
+                      label={outingGroupId === group.id ? `✓ ${group.name}` : group.name}
+                      onPress={() =>
+                        setOutingGroupId((current) => (current === group.id ? null : group.id))
+                      }
+                      variant={outingGroupId === group.id ? 'primary' : 'ghost'}
                     />
                   ))}
                 </View>
@@ -150,7 +216,58 @@ export default function HomeScreen() {
             ) : (
               <Text style={styles.pickerHint}>Create a group first to link an outing to it.</Text>
             )}
-            <FriendzyButton label="Save outing" onPress={handleSave} loading={saving} fullWidth />
+            <FriendzyButton
+              label="Save outing"
+              onPress={handleSaveOuting}
+              loading={savingOuting}
+              fullWidth
+            />
+          </FriendzyCard>
+        ) : null}
+
+        {showPollForm ? (
+          <FriendzyCard style={styles.form}>
+            <Text style={styles.formTitle}>Create a poll</Text>
+            <FriendzyInput
+              label="Question"
+              placeholder="e.g. Where should we go?"
+              value={question}
+              onChangeText={setQuestion}
+            />
+            {pollOptions.map((option, index) => (
+              <FriendzyInput
+                key={index}
+                label={`Option ${index + 1}${index === 2 ? ' (optional)' : ''}`}
+                placeholder="Type an answer"
+                value={option}
+                onChangeText={(value) =>
+                  setPollOptions((current) => current.map((item, i) => (i === index ? value : item)))
+                }
+              />
+            ))}
+            {groups.length > 0 ? (
+              <View style={styles.groupPicker}>
+                <Text style={styles.pickerLabel}>Link a group (optional)</Text>
+                <View style={styles.chipRow}>
+                  {groups.map((group) => (
+                    <FriendzyButton
+                      key={group.id}
+                      label={pollGroupId === group.id ? `✓ ${group.name}` : group.name}
+                      onPress={() =>
+                        setPollGroupId((current) => (current === group.id ? null : group.id))
+                      }
+                      variant={pollGroupId === group.id ? 'primary' : 'ghost'}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+            <FriendzyButton
+              label="Save poll"
+              onPress={handleSavePoll}
+              loading={savingPoll}
+              fullWidth
+            />
           </FriendzyCard>
         ) : null}
 
@@ -174,11 +291,31 @@ export default function HomeScreen() {
           </FriendzyCard>
         ))}
 
-        <Text style={styles.sectionTitle}>Pending polls</Text>
-        <FriendzyCard style={styles.listCard}>
-          <Text style={styles.itemTitle}>Where should we go this weekend?</Text>
-          <Text style={styles.itemDetail}>3 options · 4 of 6 friends voted</Text>
-        </FriendzyCard>
+        <Text style={styles.sectionTitle}>Polls</Text>
+        {!loading && polls.length === 0 ? (
+          <FriendzyCard style={styles.empty}>
+            <Text style={styles.emptyText}>No polls yet. Use "New poll" above.</Text>
+          </FriendzyCard>
+        ) : null}
+        {polls.map((poll) => (
+          <FriendzyCard key={poll.id} style={styles.listCard}>
+            <Text style={styles.itemTitle}>{poll.question}</Text>
+            {poll.groupName ? <Text style={styles.outingGroup}>Group: {poll.groupName}</Text> : null}
+            {poll.options.map((option, index) => (
+              <FriendzyButton
+                key={index}
+                label={`${option} · ${poll.counts[index]} vote${poll.counts[index] === 1 ? '' : 's'}`}
+                onPress={() => handleVote(poll.id, index)}
+                variant={poll.myVote === index ? 'primary' : 'ghost'}
+                loading={votingId === poll.id}
+                fullWidth
+              />
+            ))}
+            <Text style={styles.pollMeta}>
+              {poll.totalVotes} total · one vote per local account
+            </Text>
+          </FriendzyCard>
+        ))}
 
         <Text style={styles.sectionTitle}>Recent activity</Text>
         {activities.map((activity) => (
@@ -212,7 +349,7 @@ const styles = StyleSheet.create({
   },
   quickActions: {
     flexDirection: 'row',
-    gap: FriendzySpacing.md,
+    gap: FriendzySpacing.sm,
     marginTop: FriendzySpacing.sm,
   },
   quickAction: {
@@ -220,6 +357,11 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: FriendzySpacing.lg,
+  },
+  formTitle: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.subtitle,
+    fontWeight: FriendzyFontWeight.semibold,
   },
   groupPicker: {
     gap: FriendzySpacing.sm,
@@ -254,7 +396,7 @@ const styles = StyleSheet.create({
     marginTop: FriendzySpacing.lg,
   },
   listCard: {
-    gap: FriendzySpacing.xs,
+    gap: FriendzySpacing.sm,
   },
   itemTitle: {
     color: FriendzyColors.text,
@@ -268,6 +410,10 @@ const styles = StyleSheet.create({
   },
   outingGroup: {
     color: FriendzyColors.primary,
+    fontSize: FriendzyFontSize.caption,
+  },
+  pollMeta: {
+    color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.caption,
   },
 });
