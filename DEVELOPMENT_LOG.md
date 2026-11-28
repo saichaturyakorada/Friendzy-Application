@@ -102,3 +102,9 @@
 - Added `src/lib/types.ts` with the matching `Profile` type for later screens.
 - Updated README, SETUP_GUIDE and PROJECT_PLAN. Task 2.3 is marked NEEDS TESTING because the SQL has not been applied to a real project yet.
 - Verification so far: `npx.cmd tsc --noEmit` clean (no runtime change). Real verification requires the developer to create the project, apply the SQL and add `.env.local`.
+
+## 2026-11-28 — Phase 2 compatibility fix (AsyncStorage version)
+
+- A verification server log reported "1 package may need updating". `npx.cmd expo install --check` confirmed Expo SDK 58 expects `@react-native-async-storage/async-storage@2.2.0`, while the first install had picked the newer 3.1.1.
+- Pinned the compatible version with `npm.cmd install @react-native-async-storage/async-storage@2.2.0 --save-exact`. Re-ran `npx.cmd expo install --check` → "Dependencies are up to date"; `npx.cmd tsc --noEmit` → clean.
+- The Supabase auth storage API is the same (`getItem`/`setItem`/`removeItem`), so `src/lib/supabase.ts` did not need changes. This prevents future native build problems.
