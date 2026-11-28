@@ -270,3 +270,14 @@
 - `npx.cmd tsc --noEmit` clean.
 - Verification on a fresh server (port 8109), 0 console errors: signed up; `/explore` showed a `.leaflet-container` with 8 loaded tiles; searched "Paris" and got real Nominatim results including Paris, France and Paris, Texas; the first result placed a marker and opened a popup; a 2-character query showed "Type at least 3 characters to search."; logout returned to `/login`.
 - Next: decide whether native map support is worth adding, or stop here.
+
+## 2026-11-28 — Phase 7 follow-up, native map support
+
+- Developer asked to finish the remaining work. The only actionable item was native map support; Supabase remains BLOCKED because no project or keys were provided.
+- Installed `react-native-webview@14.0.1` via `npx.cmd expo install` (SDK 58 compatible version). No API key or billing involved.
+- Replaced the native placeholder in `src/components/explore/live-map.tsx` with a `WebView` loading the free `https://www.openstreetmap.org/export/embed.html` page. When a place is selected, the URL includes a small bounding box plus a `marker` parameter; otherwise it shows a world view. Attribution text is shown below the map. The web build keeps using the existing Leaflet `live-map.web.tsx`.
+- `npx.cmd tsc --noEmit` clean.
+- Web smoke test on port 8111 confirmed the web build still serves and bundles correctly with the new native dependency installed.
+- Native rendering is NEEDS TESTING: no simulator or physical device is available in this environment. Search itself uses plain `fetch`, so it should work on native with internet access.
+- Supabase Phase 2 remains deferred and BLOCKED on the developer creating a project and supplying keys.}
+
