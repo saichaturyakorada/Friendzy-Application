@@ -153,3 +153,13 @@
 - Web bundling first failed with HTTP 500: Metro could not resolve `./wa-sqlite/wa-sqlite.wasm` from `expo-sqlite/web/worker.ts`. Root cause: Expo's default `resolver.assetExts` includes `db` but not `wasm`. Added `metro.config.js` that extends Expo's defaults and appends `wasm`; this is required for the SQLite web worker.
 - Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8091 (reached via `127.0.0.1`): `/local-db-test` showed `SQLITE_OK: inserted and read one row` with 0 console errors, proving the database opens and can write/read/delete on web.
 - Next: Task L3, local auth actions with a persisted session. Supabase Tasks 2.2–2.7 remain open.
+
+## 2026-11-28 — Phase 2L, Task L3 (local auth service)
+
+- Installed `expo-crypto@58.0.9` (secure random salt bytes and UUIDs) and `@noble/hashes@1.8.0` (pure-JS PBKDF2, works on phone and web). `expo install` did not need a config plugin for `expo-crypto`.
+- Added `src/lib/local-auth.ts` with `localSignUp`, `localSignIn`, `localSignOut` and `getCurrentLocalUser`, plus a result shape matching the Supabase auth result so screens can switch in Task L4.
+- Passwords are stored as `pbkdf2-sha256$100000$<salt>$<hash>` with a fresh 16-byte random salt per account. Verification uses a constant-time hex comparison. The plain password is never written to the database. The account email is normalised to lowercase and uniqueness is checked before insert and on the database constraint.
+- Sign-up and sign-in save a single-row session; `getCurrentLocalUser()` joins that session to the user so the account survives an app restart. Sign-out deletes only the session, not the account.
+- Added a temporary `src/app/local-auth-test.tsx` route to exercise the service, then removed it after the check passed. No test route remains.
+- Verification: `npx.cmd tsc --noEmit` clean. Fresh server on port 8093 showed `initial=logged_out | signup=ok | session_after_signup=ok | hash=ok | wrong_password=rejected | logout=ok | login=ok | duplicate=rejected`, with 0 console errors. The temporary test account and session were deleted during the check.
+- Screens still use Supabase auth; wiring them to local auth is Task L4. This local path remains device-only and does not replace Supabase.

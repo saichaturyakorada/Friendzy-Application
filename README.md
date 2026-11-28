@@ -14,7 +14,7 @@ friendzy-application/
 │   ├── constants/    # Colors, spacing, typography
 │   ├── context/      # App-wide state (signed-in user)
 │   ├── hooks/        # Reusable React hooks
-│   ├── lib/          # Supabase client and on-device SQLite helpers
+│   ├── lib/          # Supabase client, SQLite database and local auth helpers
 │   └── global.css    # Web-only font variables from the Expo template
 ├── assets/           # Images, icons, splash artwork
 ├── .env.example      # Template for the two public Supabase values
