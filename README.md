@@ -10,6 +10,7 @@ A finished, local-only social app for private friend groups, built with React Na
 - Create groups, plan outings linked to groups, and make polls with one vote per account.
 - See a Home feed built from your own real actions.
 - Play offline games with built-in prompt decks and save/clear prompt history.
+- Find real places near you: allow location once, choose a distance (2–25 km), and get cafés, food, parks, museums and cinemas sorted by distance. "Show on map" centres the map on any result.
 - Search real places on a live OpenStreetMap map (Leaflet on web, WebView on native), save offline place ideas as favourites, and filter them by category.
 - See real counts and account settings on the Profile tab.
 
@@ -66,5 +67,6 @@ Open the web app at `http://127.0.0.1:<port>` (for example `http://127.0.0.1:811
 
 - Nothing is uploaded. There are no secrets, keys or `.env` files to set up.
 - OpenStreetMap tile and search requests leave the device; no account data is included in them. Search is button-triggered to respect free usage limits.
+- Your location is read only when you tap "Find places near me". It is never saved, uploaded or included in backups. Only the place names returned by OpenStreetMap appear in the app. Web browsers require `127.0.0.1` or HTTPS for location permission.
 - Password reset by email is impossible offline; the Forgot password screen explains the options.
 - Native map rendering is type-checked but still NEEDS TESTING on a real phone or simulator.

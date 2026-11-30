@@ -329,3 +329,14 @@
 - `npx.cmd tsc --noEmit` clean.
 - Browser verification on port 8081, 0 console errors: 30 consecutive "Next prompt" draws gave 30 unique Truth or Dare prompts; after a full page reload the shown prompt changed to another unseen one; 10 consecutive Would You Rather prompts were all unique; Quick Quiz still reveals its answer; UI reports 500.
 
+## 2026-11-30 — Places near you (location-aware Explore)
+
+- Developer asked the app to use your location and suggest places within your city. Installed `expo-location` with `npx.cmd expo install expo-location` (SDK 58 compatible) and added the `expo-location` config plugin with a clear "when in use" permission message in `app.json`. No API key or account was added.
+- Added `src/lib/nearby-places.ts`. It asks for foreground location permission, reads the current position, reverse-geocodes the city name via Nominatim, then runs five bounded Nominatim searches (cafés, restaurants, parks, museums, cinemas) around the device. Results are deduplicated, distance-sorted with a haversine calculation and capped at 20. A 1.1 second gap between requests respects the free service's rate limit. Coordinates are held only in memory and are never stored or uploaded.
+- Chose Nominatim over Overpass after testing: Overpass returned HTTP 406 from this environment, while Nominatim's `viewbox` + `bounded=1` returned real POIs with HTTP 200.
+- Rewrote the top of `src/app/(app)/explore.tsx` with a "Places near you" section: distance chips (2/5/10/25 km), a "Find places near me" button, city label, friendly permission/network/empty errors, result cards with category and distance, and a "Show on map" action that feeds the existing `LiveMap`.
+- Replaced Leaflet's default marker images in `live-map.web.tsx` with a built-in `divIcon` pin. This removed the three `/images/marker-*.png` 404s that were appearing in the browser console.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081 using a simulated Paris location, 0 console errors and 0 failed requests: "Showing places near Paris" appeared with real venues (for example Le Paradis, Square Jean XXIII, Mineralogy Museum), categories and distances; "Show on map" opened the correct popup and loaded 8 tiles; a 2 km search returned only places within 1.9 km; a denied-permission simulation showed the friendly settings message.
+- Native permission prompt and map rendering remain NEEDS TESTING on a real phone/simulator; everything else is COMPLETED.
+

@@ -42,6 +42,7 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - [x] Saved game prompt history with clear action
 - [x] Searchable offline place ideas, categories and saved favourites
 - [x] Live OpenStreetMap place search and map: Leaflet on web, embed WebView on native (native rendering NEEDS TESTING on a device)
+- [x] Location-aware "Places near you": city lookup, 2/5/10/25 km radius, distance-sorted real places, "Show on map" integration (native permission prompt NEEDS TESTING on a device)
 
 ## Phase 8 — Finished profile and cleanup — COMPLETED
 
@@ -56,7 +57,8 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - `npx.cmd tsc --noEmit` — clean
 - `npx.cmd expo install --check` — dependencies up to date
 - Browser checks: sign-up, login, logout, protected routes, groups, outings, polls/voting, games/history, Explore search/map, favourites and Profile — all working with 0 console errors
-- Native map build type-checks; device/simulator run is NEEDS TESTING
+- Nearby places verified with a simulated location: city detected, real venues returned, radius respected, permission-denied message shown, results opened on the map
+- Native map and native location permission type-check; device/simulator run is NEEDS TESTING
 
 ## Explicitly not part of this app
 

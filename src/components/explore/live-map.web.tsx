@@ -33,7 +33,18 @@ export default function LiveMap({ place }: LiveMapProps) {
     if (target) {
       const position: import('leaflet').LatLngExpression = [target.latitude, target.longitude];
       instance.setView(position, 14);
-      marker.current = L.marker(position)
+
+      // A built-in pin avoids Leaflet's default marker image files, which the
+      // web bundler cannot serve and would otherwise produce 404 errors.
+      const icon = L.divIcon({
+        className: '',
+        html: '<div style="font-size:26px;line-height:28px;text-align:center;">📍</div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 28],
+        popupAnchor: [0, -26],
+      });
+
+      marker.current = L.marker(position, { icon })
         .addTo(instance)
         .bindPopup(`${target.name}<br />${target.detail}`)
         .openPopup();

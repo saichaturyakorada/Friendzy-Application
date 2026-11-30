@@ -33,7 +33,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "FRIENDZY uses your location to suggest places to go near you.",
+          "locationAlwaysAndWhenInUsePermission": "FRIENDZY uses your location to suggest places to go near you."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

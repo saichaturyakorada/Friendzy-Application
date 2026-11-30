@@ -16,6 +16,7 @@ import { FriendzyInput } from '@/components/ui/input';
 import { listLocalFavouriteIds, setLocalFavourite } from '@/lib/local-favourites';
 import { filterPlaceIdeas, PLACE_CATEGORIES } from '@/lib/local-places';
 import { searchLivePlaces, type LivePlace } from '@/lib/live-places';
+import { loadNearbyPlaces, type NearbyPlace } from '@/lib/nearby-places';
 
 export default function ExploreScreen() {
   const [search, setSearch] = useState('');
@@ -31,6 +32,12 @@ export default function ExploreScreen() {
   const [selectedPlace, setSelectedPlace] = useState<LivePlace | null>(null);
   const [liveLoading, setLiveLoading] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
+
+  const [nearbyRadius, setNearbyRadius] = useState(5);
+  const [nearbyCity, setNearbyCity] = useState<string | null>(null);
+  const [nearbyPlaces, setNearbyPlaces] = useState<NearbyPlace[]>([]);
+  const [nearbyLoading, setNearbyLoading] = useState(false);
+  const [nearbyError, setNearbyError] = useState<string | null>(null);
 
   const loadFavourites = useCallback(async () => {
     try {
@@ -73,6 +80,20 @@ export default function ExploreScreen() {
     }
   }
 
+  async function handleNearby() {
+    setNearbyError(null);
+    setNearbyLoading(true);
+    try {
+      const result = await loadNearbyPlaces(nearbyRadius);
+      setNearbyCity(result.city);
+      setNearbyPlaces(result.places);
+      setNearbyError(result.error);
+      if (result.places[0]) setSelectedPlace(result.places[0]);
+    } finally {
+      setNearbyLoading(false);
+    }
+  }
+
   const visiblePlaces = filterPlaceIdeas(search, category).filter(
     (place) => !savedOnly || favouriteIds.includes(place.id),
   );
@@ -85,6 +106,45 @@ export default function ExploreScreen() {
         </Text>
 
         <Text style={styles.title}>Explore</Text>
+
+        <Text style={styles.sectionTitle}>Places near you</Text>
+        <Text style={styles.explain}>
+          Uses your device location to find real places around you. Your location is never saved or
+          sent to FRIENDZY.
+        </Text>
+        <Text style={styles.fieldLabel}>Search distance</Text>
+        <View style={styles.categories}>
+          {[2, 5, 10, 25].map((km) => (
+            <FriendzyButton
+              key={km}
+              label={`${km} km`}
+              onPress={() => setNearbyRadius(km)}
+              variant={km === nearbyRadius ? 'primary' : 'ghost'}
+            />
+          ))}
+        </View>
+        <FriendzyButton
+          label="Find places near me"
+          onPress={handleNearby}
+          loading={nearbyLoading}
+          fullWidth
+        />
+        {nearbyCity ? <Text style={styles.nearbyCity}>Showing places near {nearbyCity}</Text> : null}
+        {nearbyError ? <FriendzyErrorMessage message={nearbyError} /> : null}
+        {nearbyPlaces.map((place) => (
+          <FriendzyCard key={place.id} style={styles.placeCard}>
+            <Text style={styles.placeName}>{place.name}</Text>
+            <Text style={styles.placeCategory}>
+              {place.category} · {place.distanceKm.toFixed(1)} km away
+            </Text>
+            <Text style={styles.placeDetail}>{place.detail}</Text>
+            <FriendzyButton
+              label="Show on map"
+              onPress={() => setSelectedPlace(place)}
+              variant={selectedPlace?.id === place.id ? 'primary' : 'secondary'}
+            />
+          </FriendzyCard>
+        ))}
 
         <Text style={styles.sectionTitle}>Live map and place search</Text>
         <Text style={styles.explain}>
@@ -214,6 +274,17 @@ const styles = StyleSheet.create({
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.caption,
     lineHeight: 18,
+  },
+  fieldLabel: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.body,
+    fontWeight: FriendzyFontWeight.semibold,
+  },
+  nearbyCity: {
+    color: FriendzyColors.primaryDark,
+    fontSize: FriendzyFontSize.body,
+    fontWeight: FriendzyFontWeight.semibold,
+    textAlign: 'center',
   },
   results: {
     gap: FriendzySpacing.sm,
