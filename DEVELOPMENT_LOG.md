@@ -366,3 +366,11 @@
 - `npx.cmd tsc --noEmit` clean.
 - Browser verification: idle Games screen had 14 confetti pieces with opacity 0; three "Nailed it!" taps produced visible fading pieces, which returned to opacity 0 afterwards. 0 console errors.
 
+## 2026-11-30 — Group join codes
+
+- Added a unique six-character code to every group. Older databases are upgraded in place: a `join_code` column is added, a `local_group_members` table is created, owners become members, and existing groups receive codes.
+- Groups screen now shows each code, a Copy code button, member names and a "Join with code" form. Another account on the same device can join and see the group's outings and polls; outings/polls and voting now check group membership instead of only ownership.
+- Installed `expo-clipboard` for the Copy code button.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081: created a group as one account, signed out, registered a second account, joined with the generated code, and saw 2 members with both names. 0 console errors.
+

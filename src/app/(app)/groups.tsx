@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,16 +14,24 @@ import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
-import { createLocalGroup, listLocalGroups, type LocalGroup } from '@/lib/local-groups';
+import {
+  createLocalGroup,
+  joinLocalGroup,
+  listLocalGroups,
+  type LocalGroup,
+} from '@/lib/local-groups';
 
 export default function GroupsScreen() {
   const [groups, setGroups] = useState<LocalGroup[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState<'create' | 'join' | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [joinCode, setJoinCode] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const loadGroups = useCallback(async () => {
     try {
@@ -38,8 +47,18 @@ export default function GroupsScreen() {
     void loadGroups();
   }, [loadGroups]);
 
+  function toggleForm(next: 'create' | 'join') {
+    setForm((current) => (current === next ? null : next));
+    setName('');
+    setDescription('');
+    setJoinCode('');
+    setError(null);
+    setNotice(null);
+  }
+
   async function handleCreate() {
     setError(null);
+    setNotice(null);
     setSaving(true);
 
     try {
@@ -51,10 +70,41 @@ export default function GroupsScreen() {
 
       setName('');
       setDescription('');
-      setShowForm(false);
+      setForm(null);
+      setNotice('Group created. Share its code so another account here can join.');
       await loadGroups();
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleJoin() {
+    setError(null);
+    setNotice(null);
+    setSaving(true);
+
+    try {
+      const result = await joinLocalGroup(joinCode);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      setJoinCode('');
+      setForm(null);
+      setNotice(`You joined "${result.joinedGroupName ?? 'the group'}".`);
+      await loadGroups();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCopy(code: string) {
+    try {
+      await Clipboard.setStringAsync(code);
+      setCopiedCode(code);
+    } catch {
+      setError('Could not copy automatically. Select and copy the code instead.');
     }
   }
 
@@ -62,21 +112,30 @@ export default function GroupsScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.localNote}>
-          Groups are saved on this device only — no sync between phones yet.
+          Codes work on this device. There is no sync between phones yet.
         </Text>
 
         <Text style={styles.title}>Your groups</Text>
-        <FriendzyButton
-          label={showForm ? 'Cancel' : 'Create a group'}
-          onPress={() => {
-            setShowForm((visible) => !visible);
-            setError(null);
-          }}
-          variant={showForm ? 'secondary' : 'primary'}
-          fullWidth
-        />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <FriendzyButton
+              label={form === 'create' ? 'Cancel' : 'Create a group'}
+              onPress={() => toggleForm('create')}
+              variant={form === 'create' ? 'secondary' : 'primary'}
+              fullWidth
+            />
+          </View>
+          <View style={styles.action}>
+            <FriendzyButton
+              label={form === 'join' ? 'Cancel' : 'Join with code'}
+              onPress={() => toggleForm('join')}
+              variant={form === 'join' ? 'secondary' : 'secondary'}
+              fullWidth
+            />
+          </View>
+        </View>
 
-        {showForm ? (
+        {form === 'create' ? (
           <FriendzyCard style={styles.form}>
             <FriendzyInput
               label="Group name"
@@ -94,27 +153,66 @@ export default function GroupsScreen() {
           </FriendzyCard>
         ) : null}
 
+        {form === 'join' ? (
+          <FriendzyCard style={styles.form}>
+            <FriendzyInput
+              label="Group code"
+              placeholder="e.g. ABC234"
+              value={joinCode}
+              onChangeText={setJoinCode}
+              autoCapitalize="characters"
+              maxLength={6}
+              helper="Ask the group creator for their 6-character code."
+            />
+            <FriendzyButton label="Join group" onPress={handleJoin} loading={saving} fullWidth />
+          </FriendzyCard>
+        ) : null}
+
         {error ? <FriendzyErrorMessage message={error} /> : null}
+        {notice ? (
+          <View style={styles.notice}>
+            <Text style={styles.noticeText}>{notice}</Text>
+          </View>
+        ) : null}
         {loading ? <ActivityIndicator color={FriendzyColors.primary} /> : null}
 
         {!loading && groups.length === 0 ? (
           <FriendzyCard style={styles.empty}>
-            <Text style={styles.emptyText}>No groups yet. Create your first one above.</Text>
+            <Text style={styles.emptyText}>No groups yet. Create one or join with a code above.</Text>
           </FriendzyCard>
         ) : null}
 
         {groups.map((group) => (
           <FriendzyCard key={group.id} style={styles.groupCard}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{group.name.charAt(0).toUpperCase()}</Text>
+            <View style={styles.groupHeader}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{group.name.charAt(0).toUpperCase()}</Text>
+              </View>
+              <View style={styles.groupInfo}>
+                <Text style={styles.groupName}>{group.name}</Text>
+                <Text style={styles.groupDescription}>
+                  {group.description || 'No description yet'}
+                </Text>
+              </View>
             </View>
-            <View style={styles.groupInfo}>
-              <Text style={styles.groupName}>{group.name}</Text>
-              <Text style={styles.groupDescription}>
-                {group.description || 'No description yet'}
-              </Text>
-              <Text style={styles.memberCount}>1 member · on this device</Text>
+
+            <View style={styles.codeRow}>
+              <View style={styles.codeBox}>
+                <Text style={styles.codeLabel}>Group code</Text>
+                <Text style={styles.codeValue}>{group.joinCode}</Text>
+              </View>
+              <FriendzyButton
+                label={copiedCode === group.joinCode ? 'Copied!' : 'Copy code'}
+                onPress={() => handleCopy(group.joinCode)}
+                variant="ghost"
+              />
             </View>
+
+            <Text style={styles.memberCount}>
+              {group.memberCount} member{group.memberCount === 1 ? '' : 's'} ·{' '}
+              {group.isOwner ? 'You created this group' : 'You joined with a code'}
+            </Text>
+            <Text style={styles.memberNames}>Members: {group.memberNames.join(', ')}</Text>
           </FriendzyCard>
         ))}
       </ScrollView>
@@ -142,8 +240,27 @@ const styles = StyleSheet.create({
     fontWeight: FriendzyFontWeight.bold,
     marginTop: FriendzySpacing.sm,
   },
+  actions: {
+    flexDirection: 'row',
+    gap: FriendzySpacing.sm,
+  },
+  action: {
+    flex: 1,
+  },
   form: {
     gap: FriendzySpacing.lg,
+  },
+  notice: {
+    padding: FriendzySpacing.md,
+    borderRadius: FriendzyRadius.md,
+    backgroundColor: FriendzyColors.surface,
+    borderWidth: 1,
+    borderColor: FriendzyColors.success,
+  },
+  noticeText: {
+    color: FriendzyColors.success,
+    fontSize: FriendzyFontSize.body,
+    fontWeight: FriendzyFontWeight.medium,
   },
   empty: {
     alignItems: 'center',
@@ -155,10 +272,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   groupCard: {
+    gap: FriendzySpacing.md,
+    marginTop: FriendzySpacing.sm,
+  },
+  groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: FriendzySpacing.md,
-    marginTop: FriendzySpacing.sm,
   },
   avatar: {
     width: 48,
@@ -186,8 +306,31 @@ const styles = StyleSheet.create({
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.body,
   },
+  codeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: FriendzySpacing.md,
+  },
+  codeBox: {
+    gap: 2,
+  },
+  codeLabel: {
+    color: FriendzyColors.textSecondary,
+    fontSize: FriendzyFontSize.caption,
+  },
+  codeValue: {
+    color: FriendzyColors.primaryDark,
+    fontSize: FriendzyFontSize.title,
+    fontWeight: FriendzyFontWeight.bold,
+    letterSpacing: 2,
+  },
   memberCount: {
     color: FriendzyColors.primary,
+    fontSize: FriendzyFontSize.caption,
+  },
+  memberNames: {
+    color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.caption,
   },
 });

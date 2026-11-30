@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 
 import { getCurrentLocalUser } from '@/lib/local-auth';
 import { getDatabase, type LocalPollRow, type LocalVoteCountRow } from '@/lib/local-db';
+import { isLocalGroupMember } from '@/lib/local-groups';
 
 /**
  * Polls and votes are saved in SQLite for the signed-in local user. Each
@@ -48,8 +49,12 @@ export async function listLocalPolls(): Promise<LocalPoll[]> {
        FROM local_polls p
        LEFT JOIN local_groups g ON g.id = p.group_id
       WHERE p.owner_id = ?
+          OR EXISTS (
+            SELECT 1 FROM local_group_members m
+            WHERE m.group_id = p.group_id AND m.user_id = ?
+          )
       ORDER BY p.created_at DESC`,
-    [user.id],
+    [user.id, user.id],
   );
 
   const polls: LocalPoll[] = [];
@@ -104,12 +109,8 @@ export async function createLocalPoll(
   try {
     const database = await getDatabase();
 
-    if (groupId) {
-      const ownedGroup = await database.getFirstAsync<{ id: string }>(
-        'SELECT id FROM local_groups WHERE id = ? AND owner_id = ?',
-        [groupId, user.id],
-      );
-      if (!ownedGroup) return { error: 'That group was not found.' };
+    if (groupId && !(await isLocalGroupMember(groupId, user.id))) {
+      return { error: 'That group was not found.' };
     }
 
     await database.runAsync(
@@ -138,8 +139,13 @@ export async function voteLocalPoll(pollId: string, optionIndex: number): Promis
   try {
     const database = await getDatabase();
     const poll = await database.getFirstAsync<{ options_json: string }>(
-      'SELECT options_json FROM local_polls WHERE id = ? AND owner_id = ?',
-      [pollId, user.id],
+      `SELECT options_json FROM local_polls AS p
+        WHERE p.id = ?
+          AND (p.owner_id = ? OR EXISTS (
+            SELECT 1 FROM local_group_members m
+            WHERE m.group_id = p.group_id AND m.user_id = ?
+          ))`,
+      [pollId, user.id, user.id],
     );
     if (!poll) return { error: 'That poll was not found.' };
 

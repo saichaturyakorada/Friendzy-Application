@@ -59,6 +59,7 @@ Open it — the app runs there. From then on, every push to `main` updates the l
 - **Pages is HTTPS**, so "Find places near me" works there. On your own computer, keep using `127.0.0.1` (not plain `localhost`) for location.
 - **OpenStreetMap is still the only internet service used** — no keys, no accounts, no payment.
 - **One tab at a time** for the web app. If a second tab is opened, it shows a friendly "already open in another tab" message — close the other tab and reload.
+- Group codes are stored in each browser/device. They let another account on that same device join a group; they do not sync across phones because the app has no server.
 - To build the exact published files yourself: `npm.cmd run build:web`, then look in the `dist` folder. `dist` is intentionally not committed to Git.
 
 ## If the link shows 404 or a blank page

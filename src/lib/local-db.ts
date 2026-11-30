@@ -1,3 +1,4 @@
+import { getRandomBytesAsync } from 'expo-crypto';
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 /**
@@ -70,6 +71,23 @@ async function openDatabaseSafely(): Promise<SQLiteDatabase> {
   throw new Error(TAB_MESSAGE);
 }
 
+/** Friendly codes skip 0/O/1/I so they are easy to read out loud. */
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** Makes a six-character code and retries if another group already has it. */
+export async function makeUniqueJoinCode(database: SQLiteDatabase): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const bytes = await getRandomBytesAsync(6);
+    const code = Array.from(bytes, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join('');
+    const existing = await database.getFirstAsync<{ id: string }>(
+      'SELECT id FROM local_groups WHERE join_code = ?',
+      [code],
+    );
+    if (!existing) return code;
+  }
+  throw new Error('Could not create a unique group code. Please try again.');
+}
+
 export type LocalUserRow = {
   id: string;
   name: string;
@@ -89,6 +107,7 @@ export type LocalGroupRow = {
   owner_id: string;
   name: string;
   description: string;
+  join_code: string;
   created_at: string;
 };
 
@@ -159,11 +178,23 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
           owner_id TEXT NOT NULL,
           name TEXT NOT NULL,
           description TEXT NOT NULL DEFAULT '',
+          join_code TEXT NOT NULL DEFAULT '',
           created_at TEXT NOT NULL,
           FOREIGN KEY (owner_id) REFERENCES local_users(id) ON DELETE CASCADE
         );
 
         CREATE INDEX IF NOT EXISTS idx_local_groups_owner ON local_groups(owner_id);
+
+        CREATE TABLE IF NOT EXISTS local_group_members (
+          group_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          joined_at TEXT NOT NULL,
+          PRIMARY KEY (group_id, user_id),
+          FOREIGN KEY (group_id) REFERENCES local_groups(id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_group_members_user ON local_group_members(user_id);
 
         CREATE TABLE IF NOT EXISTS local_outings (
           id TEXT PRIMARY KEY NOT NULL,
@@ -227,6 +258,38 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
 
         CREATE INDEX IF NOT EXISTS idx_local_game_rounds_user ON local_game_rounds(user_id);
       `);
+
+      // Upgrade databases made before groups had join codes. Two tabs must not
+      // reach this point at once (the single-tab guard above prevents that).
+      const groupColumns = await database.getAllAsync<{ name: string }>(
+        'PRAGMA table_info(local_groups)',
+      );
+      if (!groupColumns.some((column) => column.name === 'join_code')) {
+        await database.execAsync(
+          "ALTER TABLE local_groups ADD COLUMN join_code TEXT NOT NULL DEFAULT ''",
+        );
+      }
+
+      await database.execAsync(`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_local_groups_join_code
+          ON local_groups(join_code) WHERE join_code <> '';
+
+        INSERT OR IGNORE INTO local_group_members (group_id, user_id, joined_at)
+          SELECT id, owner_id, created_at FROM local_groups;
+      `);
+
+      // Give older groups a code too, so every group has one.
+      const groupsWithoutCode = await database.getAllAsync<{ id: string }>(
+        'SELECT id FROM local_groups WHERE join_code = ?',
+        [''],
+      );
+      for (const group of groupsWithoutCode) {
+        const code = await makeUniqueJoinCode(database);
+        await database.runAsync('UPDATE local_groups SET join_code = ? WHERE id = ?', [
+          code,
+          group.id,
+        ]);
+      }
 
       return database;
     })().catch((error: unknown) => {

@@ -2,6 +2,7 @@ import { randomUUID } from 'expo-crypto';
 
 import { getCurrentLocalUser } from '@/lib/local-auth';
 import { getDatabase, type LocalOutingRow } from '@/lib/local-db';
+import { isLocalGroupMember } from '@/lib/local-groups';
 
 /**
  * Outings are saved in SQLite for the signed-in local user. An outing can be
@@ -38,8 +39,12 @@ export async function listLocalOutings(): Promise<LocalOuting[]> {
        FROM local_outings o
        LEFT JOIN local_groups g ON g.id = o.group_id
       WHERE o.owner_id = ?
+          OR EXISTS (
+            SELECT 1 FROM local_group_members m
+            WHERE m.group_id = o.group_id AND m.user_id = ?
+          )
       ORDER BY o.created_at DESC`,
-    [user.id],
+    [user.id, user.id],
   );
 
   return rows.map((row) => ({
@@ -55,7 +60,7 @@ export async function listLocalOutings(): Promise<LocalOuting[]> {
 
 /**
  * Creates one outing for the current user. `groupId` is optional; when given,
- * we check it belongs to the same user so no one can link into another account.
+ * the user must be a member of that group.
  */
 export async function createLocalOuting(
   title: string,
@@ -75,12 +80,8 @@ export async function createLocalOuting(
   try {
     const database = await getDatabase();
 
-    if (groupId) {
-      const ownedGroup = await database.getFirstAsync<{ id: string }>(
-        'SELECT id FROM local_groups WHERE id = ? AND owner_id = ?',
-        [groupId, user.id],
-      );
-      if (!ownedGroup) return { error: 'That group was not found.' };
+    if (groupId && !(await isLocalGroupMember(groupId, user.id))) {
+      return { error: 'That group was not found.' };
     }
 
     await database.runAsync(

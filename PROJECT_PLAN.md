@@ -74,4 +74,4 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 
 ## Explicitly not part of this app
 
-Supabase, cross-device sync, multi-user accounts, realtime, push notifications, shared play, live map APIs requiring keys, photo storage, expense splitting, store deployment.
+Supabase, cross-device sync, multi-user accounts, realtime, push notifications, shared play, live map APIs requiring keys, photo storage, expense splitting, store deployment. Group join codes work only between accounts on the same device, which matches the local-only design.

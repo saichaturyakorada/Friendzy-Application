@@ -228,7 +228,7 @@ export default function HomeScreen() {
                 </View>
               </View>
             ) : (
-              <Text style={styles.pickerHint}>Create a group first to link an outing to it.</Text>
+              <Text style={styles.pickerHint}>Create or join a group first to link an outing to it.</Text>
             )}
             <FriendzyButton
               label="Save outing"

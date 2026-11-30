@@ -1,6 +1,6 @@
 # FRIENDZY
 
-A finished, local-only social app for private friend groups, built with React Native, Expo, TypeScript, Expo Router and on-device SQLite.
+A finished, local-only social app for private friend groups, built with React Native, Expo, TypeScript, Expo Router and on-device SQLite. Each group gets a unique 6-character join code; another account on the same device can join with it and see the group's outings and polls. Codes cannot work across different phones because there is no server or sync.
 
 **Status: COMPLETED.** Every screen works with real data saved on this device. There is no server, no account sync and no API key to configure. Internet is only used for the OpenStreetMap map, place search and nearby places.
 

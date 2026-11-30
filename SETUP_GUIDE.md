@@ -61,5 +61,6 @@ Internet is needed only for OpenStreetMap map tiles, place search and "Places ne
 - **Nearby list is empty:** try a bigger distance (10 or 25 km). The free OpenStreetMap search can also be rate-limited; wait a minute and try again.
 - **"Could not reach OpenStreetMap":** the free service is temporarily unavailable or rate-limited; wait and try again.
 - **"FRIENDZY is already open in another tab":** close the other tab/window of this app, then reload this page. The browser database allows only one tab at a time, and the app now tells you instead of crashing.
+- **Joining a group:** open Groups → "Join with code" and enter the creator's 6-character code. This works for another account on the same device. There is no sync between phones, so a code cannot be used on a different phone or browser profile.
 - **Sign-up says the account already exists:** use the log-in screen, or clear app data to start fresh.
 - **Metro warns about `@noble/hashes` or Leaflet CSS images:** these are cosmetic warnings and do not stop the app working.
