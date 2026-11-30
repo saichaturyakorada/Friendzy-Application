@@ -382,3 +382,10 @@
 - `npx.cmd tsc --noEmit` clean.
 - Browser verification on port 8081: Login and Home rendered on-palette with active tab `#354F52`, inactive tabs `#52796F`, cards with `#CAD2C5` borders, and 0 console errors.
 
+## 2026-11-30 — Group leave and delete
+
+- Added `leaveLocalGroup()` for joined members and `deleteLocalGroup()` for creators. Leaving only removes the current membership; deleting removes the group, its members, linked outings/polls and their votes in one transaction.
+- Groups cards now show **Leave group** or **Delete group** with an inline confirmation and a dedicated danger button style.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081: confirmed the leave prompt, left a joined group, rejoined with the code, created a group, confirmed the delete prompt, deleted it, and confirmed it stayed gone after reload. 0 console errors.
+

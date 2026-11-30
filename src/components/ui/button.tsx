@@ -9,7 +9,7 @@ import {
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
 
-export type FriendzyButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type FriendzyButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 export type FriendzyButtonProps = {
   /** Text shown inside the button. */
@@ -32,7 +32,8 @@ export function FriendzyButton({
   fullWidth = false,
 }: FriendzyButtonProps) {
   const unavailable = disabled || loading;
-  const labelColor = variant === 'primary' ? FriendzyColors.white : FriendzyColors.primaryDark;
+  const labelColor =
+    variant === 'primary' || variant === 'danger' ? FriendzyColors.white : FriendzyColors.primaryDark;
 
   return (
     <Pressable
@@ -77,6 +78,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderWidth: 1,
     borderColor: FriendzyColors.border,
+  },
+  danger: {
+    backgroundColor: FriendzyColors.error,
   },
   fullWidth: {
     alignSelf: 'stretch',

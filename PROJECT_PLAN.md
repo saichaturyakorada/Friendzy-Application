@@ -28,7 +28,7 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - [x] Database tables for users, sessions, groups, outings, polls, votes, favourites and game history
 - [x] Local accounts with PBKDF2-SHA-256 password hashing and a saved session
 - [x] Protected tabs, real sign-up/login/logout and persisted reload
-- [x] Real local groups with create/list
+- [x] Real local groups with create/list, unique join codes, leaving joined groups and deleting created groups (with group outings/polls)
 
 ## Phase 4L/5L — Local outings and polls — COMPLETED
 

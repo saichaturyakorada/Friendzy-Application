@@ -16,10 +16,18 @@ import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { FriendzyInput } from '@/components/ui/input';
 import {
   createLocalGroup,
+  deleteLocalGroup,
   joinLocalGroup,
+  leaveLocalGroup,
   listLocalGroups,
   type LocalGroup,
 } from '@/lib/local-groups';
+
+type ConfirmAction = {
+  groupId: string;
+  groupName: string;
+  kind: 'leave' | 'delete';
+};
 
 export default function GroupsScreen() {
   const [groups, setGroups] = useState<LocalGroup[]>([]);
@@ -32,6 +40,8 @@ export default function GroupsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmAction | null>(null);
+  const [busyGroupId, setBusyGroupId] = useState<string | null>(null);
 
   const loadGroups = useCallback(async () => {
     try {
@@ -105,6 +115,46 @@ export default function GroupsScreen() {
       setCopiedCode(code);
     } catch {
       setError('Could not copy automatically. Select and copy the code instead.');
+    }
+  }
+
+  async function handleLeave(group: LocalGroup) {
+    setError(null);
+    setNotice(null);
+    setBusyGroupId(group.id);
+
+    try {
+      const result = await leaveLocalGroup(group.id);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      setConfirm(null);
+      setNotice(`You left "${group.name}". You need the code to rejoin.`);
+      await loadGroups();
+    } finally {
+      setBusyGroupId(null);
+    }
+  }
+
+  async function handleDelete(group: LocalGroup) {
+    setError(null);
+    setNotice(null);
+    setBusyGroupId(group.id);
+
+    try {
+      const result = await deleteLocalGroup(group.id);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      setConfirm(null);
+      setNotice(`Deleted "${group.name}" and its group plans.`);
+      await loadGroups();
+    } finally {
+      setBusyGroupId(null);
     }
   }
 
@@ -213,6 +263,50 @@ export default function GroupsScreen() {
               {group.isOwner ? 'You created this group' : 'You joined with a code'}
             </Text>
             <Text style={styles.memberNames}>Members: {group.memberNames.join(', ')}</Text>
+
+            {confirm?.groupId === group.id ? (
+              <View style={styles.confirm}>
+                <Text style={styles.confirmText}>
+                  {confirm.kind === 'delete'
+                    ? `Delete "${group.name}" and its outings/polls? This cannot be undone.`
+                    : `Leave "${group.name}"? You need the code to rejoin.`}
+                </Text>
+                <View style={styles.confirmActions}>
+                  <View style={styles.confirmAction}>
+                    <FriendzyButton
+                      label="Cancel"
+                      onPress={() => setConfirm(null)}
+                      variant="ghost"
+                      fullWidth
+                    />
+                  </View>
+                  <View style={styles.confirmAction}>
+                    <FriendzyButton
+                      label={confirm.kind === 'delete' ? 'Yes, delete' : 'Yes, leave'}
+                      onPress={() =>
+                        confirm.kind === 'delete' ? handleDelete(group) : handleLeave(group)
+                      }
+                      variant="danger"
+                      loading={busyGroupId === group.id}
+                      fullWidth
+                    />
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <FriendzyButton
+                label={group.isOwner ? 'Delete group' : 'Leave group'}
+                onPress={() =>
+                  setConfirm({
+                    groupId: group.id,
+                    groupName: group.name,
+                    kind: group.isOwner ? 'delete' : 'leave',
+                  })
+                }
+                variant="ghost"
+                fullWidth
+              />
+            )}
           </FriendzyCard>
         ))}
       </ScrollView>
@@ -332,5 +426,25 @@ const styles = StyleSheet.create({
   memberNames: {
     color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.caption,
+  },
+  confirm: {
+    gap: FriendzySpacing.md,
+    padding: FriendzySpacing.md,
+    borderRadius: FriendzyRadius.md,
+    backgroundColor: FriendzyColors.surface,
+    borderWidth: 1,
+    borderColor: FriendzyColors.error,
+  },
+  confirmText: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.body,
+    lineHeight: 20,
+  },
+  confirmActions: {
+    flexDirection: 'row',
+    gap: FriendzySpacing.sm,
+  },
+  confirmAction: {
+    flex: 1,
   },
 });

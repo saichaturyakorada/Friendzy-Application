@@ -150,6 +150,74 @@ export async function joinLocalGroup(rawCode: string): Promise<LocalGroupResult>
   }
 }
 
+/** Removes the current user from a group they joined. Owners must delete it instead. */
+export async function leaveLocalGroup(groupId: string): Promise<LocalGroupResult> {
+  const user = await getCurrentLocalUser();
+  if (!user) return { error: 'Please log in to leave a group.' };
+
+  try {
+    const database = await getDatabase();
+    const group = await database.getFirstAsync<{ owner_id: string }>(
+      'SELECT owner_id FROM local_groups WHERE id = ?',
+      [groupId],
+    );
+    if (!group) return { error: 'That group was not found.' };
+    if (group.owner_id === user.id) {
+      return { error: 'You created this group. Delete it instead of leaving.' };
+    }
+
+    const membership = await database.getFirstAsync<{ group_id: string }>(
+      'SELECT group_id FROM local_group_members WHERE group_id = ? AND user_id = ?',
+      [groupId, user.id],
+    );
+    if (!membership) return { error: 'You are not in this group.' };
+
+    await database.runAsync(
+      'DELETE FROM local_group_members WHERE group_id = ? AND user_id = ?',
+      [groupId, user.id],
+    );
+    return { error: null };
+  } catch (caught) {
+    return { error: messageFromError(caught) };
+  }
+}
+
+/** Deletes a group and everything linked to it. Only the creator can do this. */
+export async function deleteLocalGroup(groupId: string): Promise<LocalGroupResult> {
+  const user = await getCurrentLocalUser();
+  if (!user) return { error: 'Please log in to delete a group.' };
+
+  try {
+    const database = await getDatabase();
+
+    await database.withTransactionAsync(async () => {
+      const group = await database.getFirstAsync<{ owner_id: string }>(
+        'SELECT owner_id FROM local_groups WHERE id = ?',
+        [groupId],
+      );
+      if (!group) throw new Error('That group was not found.');
+      if (group.owner_id !== user.id) {
+        throw new Error('Only the group creator can delete this group.');
+      }
+
+      // Remove votes and group plans first, then the group itself. Personal
+      // outings and polls with no group remain untouched.
+      await database.runAsync(
+        'DELETE FROM local_votes WHERE poll_id IN (SELECT id FROM local_polls WHERE group_id = ?)',
+        [groupId],
+      );
+      await database.runAsync('DELETE FROM local_polls WHERE group_id = ?', [groupId]);
+      await database.runAsync('DELETE FROM local_outings WHERE group_id = ?', [groupId]);
+      await database.runAsync('DELETE FROM local_group_members WHERE group_id = ?', [groupId]);
+      await database.runAsync('DELETE FROM local_groups WHERE id = ?', [groupId]);
+    });
+
+    return { error: null };
+  } catch (caught) {
+    return { error: messageFromError(caught) };
+  }
+}
+
 /** True when the user can use this group for outings, polls and invites. */
 export async function isLocalGroupMember(groupId: string, userId: string): Promise<boolean> {
   const database = await getDatabase();
