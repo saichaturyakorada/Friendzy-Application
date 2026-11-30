@@ -15,53 +15,39 @@
 Open PowerShell in this folder and run:
 
 ```powershell
-npm.cmd start         # development server
+npm.cmd install       # first time, or after package changes
+npm.cmd start         # development server with QR code
 npm.cmd run web       # browser preview
 npm.cmd run android   # Android emulator or connected device
+npm.cmd run ios       # iOS simulator (requires macOS)
 npx.cmd tsc --noEmit  # type check
 ```
 
-To open the app on a real phone, install **Expo Go** from the Play Store / App Store and scan the QR code printed by `npm.cmd start`. An Android emulator (Android Studio) is optional and can be set up later.
+For the browser, open the address Expo prints, using `127.0.0.1` (for example `http://127.0.0.1:8111`). Create an account on the register screen, then use the five tabs.
+
+To test on a real phone, install **Expo Go** and scan the QR code from `npm.cmd start`. The phone must be on the same network.
 
 ## Windows notes
 
 - After installing Node/Git, **close and reopen** the terminal so PATH updates.
 - If `npm` or `npx` is blocked by PowerShell execution policy, use `npm.cmd` and `npx.cmd`. This does not change any system security setting.
 
-## Environment variables (Phase 2)
+## No environment variables needed
 
-The SDK and a template file `.env.example` are already installed. Real values go in a local `.env.local` file, which Git ignores.
+This is a finished local-only app. There is no `.env` file, no API key and no account to create with an external service. Do not add Supabase keys to this project — that code was intentionally removed.
 
-```text
-EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
-```
+Internet is needed only for OpenStreetMap map tiles and place search on the Explore tab. Everything else works offline.
 
-The `anon` key is safe for a client app **only** when Row Level Security is configured. The `service_role` key must never be placed in this folder or in the app.
+## Where the data lives
 
-## Supabase (Phase 2)
+- One SQLite database file, `friendzy.db`, created automatically on the device.
+- Accounts, sessions, groups, outings, polls, votes, favourites and game prompts are all stored there.
+- Logging out does not delete data. Creating a new account leaves the old account's data in the database but hidden.
+- Clearing app data (or uninstalling) removes everything. There is no cloud backup.
 
-**Status:** the client code is ready, but no Supabase project exists yet. The developer chose to work locally in this folder and defer hosted setup, so no credentials have been invented or stored. The steps below remain available for whenever a backend is wanted.
+## Troubleshooting
 
-When you are ready to connect it:
-
-1. Go to <https://supabase.com> and sign up (the free plan is enough).
-2. Click **New project**, choose a name and a database password, then wait for it to finish creating.
-3. Open **Project Settings → API**. Copy the **Project URL** and the **anon / public key**.
-4. Copy `.env.example` to `.env.local` in this folder and paste those two values after the `=` signs.
-5. **Restart Expo** (`npm.cmd start`) — environment variables are read at startup.
-6. Open the Profile tab. It should say **"Backend: connected ✓"** in green.
-
-Until those values are added, the app keeps running and the Profile tab says "Backend: not connected yet". Nothing is broken.
-
-## Database tables (Task 2.3)
-
-`supabase/migrations/0001_profiles.sql` is written but **not yet applied**. To apply it:
-
-1. In the Supabase dashboard open **SQL Editor → New query**.
-2. Open `supabase/migrations/0001_profiles.sql` in this folder, copy everything, and paste it into the query box.
-3. Click **Run**. You should see "Success. No rows returned".
-4. Check **Table Editor → profiles** — columns should be `id`, `full_name`, `avatar_url`, `created_at`, `updated_at`.
-5. Check that Row Level Security is enabled and three policies exist: view / insert / update own profile.
-
-The file is safe to run again if something goes wrong: it uses `IF NOT EXISTS` and `DROP POLICY IF EXISTS`.
+- **Web shows a black map or no tiles:** check your internet connection; OpenStreetMap tiles are loaded live.
+- **"Could not reach OpenStreetMap":** the free service is temporarily unavailable or rate-limited; wait and try again.
+- **Sign-up says the account already exists:** use the log-in screen, or clear app data to start fresh.
+- **Metro warns about `@noble/hashes` or Leaflet CSS images:** these are cosmetic warnings and do not stop the app working.

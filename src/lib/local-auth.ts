@@ -6,10 +6,10 @@ import { getRandomBytesAsync, randomUUID } from 'expo-crypto';
 import { getDatabase, type LocalUserRow } from '@/lib/local-db';
 
 /**
- * Local, on-device authentication. This is a prototype: data never leaves the
- * device and there is no server-side security. It is NOT a replacement for
- * Supabase Auth. Passwords are stored as PBKDF2 hashes with a unique random
- * salt, so the plain password is never written to the database.
+ * On-device authentication. Accounts and sessions stay in this device's
+ * SQLite database; nothing is sent to a server. Passwords are stored as
+ * PBKDF2 hashes with a unique random salt, so the plain password is never
+ * written to the database.
  */
 
 const ITERATIONS = 100_000;
@@ -18,7 +18,7 @@ const HASH_BYTES = 32;
 const HASH_PREFIX = 'pbkdf2-sha256';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Same shape as the Supabase auth result, so screens can switch later. */
+/** Result shared by all local account actions. */
 export type LocalAuthResult = {
   error: string | null;
   message?: string | null;
@@ -170,6 +170,23 @@ export async function localSignOut(): Promise<LocalAuthResult> {
   try {
     const database = await getDatabase();
     await database.runAsync('DELETE FROM local_session WHERE id = 1');
+    return { error: null };
+  } catch (caught) {
+    return { error: messageFromError(caught) };
+  }
+}
+
+/** Changes the display name for the signed-in local account. */
+export async function updateLocalUserName(
+  userId: string,
+  fullName: string,
+): Promise<LocalAuthResult> {
+  const trimmedName = fullName.trim();
+  if (!trimmedName) return { error: 'Please enter your name.' };
+
+  try {
+    const database = await getDatabase();
+    await database.runAsync('UPDATE local_users SET name = ? WHERE id = ?', [trimmedName, userId]);
     return { error: null };
   } catch (caught) {
     return { error: messageFromError(caught) };

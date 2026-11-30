@@ -1,5 +1,4 @@
 import { Link } from 'expo-router';
-import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,82 +8,35 @@ import {
   FriendzyFontSize,
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
-import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
-import { FriendzyErrorMessage } from '@/components/ui/error-message';
-import { FriendzyInput } from '@/components/ui/input';
-import { useAuth } from '@/context/auth-context';
 
+/** Local accounts have no email service, so this screen explains the options. */
 export default function ForgotPasswordScreen() {
-  const { sendPasswordReset } = useAuth();
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleSendLink() {
-    setNote(null);
-
-    if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-    if (!email.includes('@')) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    setError(null);
-    setSubmitting(true);
-
-    try {
-      const result = await sendPasswordReset(email.trim());
-
-      if (result.error) {
-        setError(result.error);
-        return;
-      }
-      if (result.message) {
-        setNote(result.message);
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.brand}>FRIENDZY</Text>
-        <Text style={styles.title}>Reset your password</Text>
+        <Text style={styles.title}>Forgot your password?</Text>
         <Text style={styles.subtitle}>
-          Enter your email and we will send you a reset link.
+          FRIENDZY keeps accounts on this device only, so it cannot email you a reset link.
         </Text>
 
-        <FriendzyCard style={styles.form}>
-          <FriendzyInput
-            label="Email"
-            placeholder="you@example.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoComplete="email"
-            value={email}
-            onChangeText={setEmail}
-          />
-
-          {error ? <FriendzyErrorMessage message={error} /> : null}
-          {note ? <Text style={styles.note}>{note}</Text> : null}
-
-          <FriendzyButton
-            label="Send reset link"
-            onPress={handleSendLink}
-            loading={submitting}
-            fullWidth
-          />
+        <FriendzyCard style={styles.card}>
+          <Text style={styles.stepTitle}>What you can do</Text>
+          <Text style={styles.step}>1. Try the password you used when you signed up.</Text>
+          <Text style={styles.step}>
+            2. If it still does not work, create a new local account with a new password.
+          </Text>
+          <Text style={styles.step}>
+            3. Existing groups, outings and polls stay on this device under the old account.
+          </Text>
         </FriendzyCard>
 
         <Link href="/login" style={styles.backLink}>
           Back to log in
+        </Link>
+        <Link href="/register" style={styles.backLink}>
+          Create a new account
         </Link>
       </ScrollView>
     </SafeAreaView>
@@ -110,7 +62,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: FriendzyColors.text,
-    fontSize: FriendzyFontSize.title,
+    fontSize: FriendzyFontSize.heading,
     fontWeight: FriendzyFontWeight.bold,
     textAlign: 'center',
     marginTop: FriendzySpacing.xl,
@@ -121,13 +73,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: FriendzySpacing.lg,
   },
-  form: {
-    gap: FriendzySpacing.lg,
+  card: {
+    gap: FriendzySpacing.md,
   },
-  note: {
-    color: FriendzyColors.success,
+  stepTitle: {
+    color: FriendzyColors.text,
+    fontSize: FriendzyFontSize.bodyLarge,
+    fontWeight: FriendzyFontWeight.semibold,
+  },
+  step: {
+    color: FriendzyColors.textSecondary,
     fontSize: FriendzyFontSize.body,
-    textAlign: 'center',
+    lineHeight: 20,
   },
   backLink: {
     color: FriendzyColors.primary,

@@ -10,8 +10,7 @@ import { useAuth } from '@/context/auth-context';
  * make this a "route group": it organises files without adding a URL segment,
  * so home.tsx is still reachable at /home.
  *
- * These screens require a signed-in user, whether that user comes from
- * Supabase or from the local on-device accounts.
+ * These screens require a signed-in user from the local on-device accounts.
  */
 export default function AppLayout() {
   const { loading, user } = useAuth();

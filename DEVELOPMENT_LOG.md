@@ -279,5 +279,21 @@
 - `npx.cmd tsc --noEmit` clean.
 - Web smoke test on port 8111 confirmed the web build still serves and bundles correctly with the new native dependency installed.
 - Native rendering is NEEDS TESTING: no simulator or physical device is available in this environment. Search itself uses plain `fetch`, so it should work on native with internet access.
-- Supabase Phase 2 remains deferred and BLOCKED on the developer creating a project and supplying keys.}
+- Supabase Phase 2 remains deferred and BLOCKED on the developer creating a project and supplying keys.
+
+## 2026-11-30 — Final local-only cleanup and release
+
+- Developer clarified that this app must be entirely local and that Supabase is not needed. Treated hosted work as **removed from scope**, not as unfinished work.
+- Removed `src/lib/supabase.ts`, `.env.example`, the empty ignored `.env.local`, the `supabase/` SQL migration folder and the `@supabase/supabase-js` package (9 packages removed by npm).
+- Rewrote `src/context/auth-context.tsx` to use local SQLite accounts only. It still exposes the same `useAuth()` interface (`signIn`, `signUp`, `signOut`, `updateProfile`) so screens needed minimal change. `AuthMode` and the Supabase user converter were deleted.
+- Added `updateLocalUserName()` in `src/lib/local-auth.ts` and `AppUser.createdAt` so Profile can edit the display name and show the account creation date.
+- Replaced the fake email-reset flow with an honest local "Forgot your password?" help screen explaining that no reset email can be sent offline.
+- Added `src/lib/local-profile.ts` with `getLocalStats()` reading real group/outings/poll/favourite counts from SQLite.
+- Rewrote `src/app/(app)/profile.tsx`: real counts, working "Edit profile" form, working "Settings" panel, no sample data note and no disabled buttons.
+- Cleaned stale Supabase/backend wording in `local-auth.ts`, `(app)/_layout.tsx` and `games.tsx`.
+- Rewrote `README.md`, `PROJECT_PLAN.md` and `SETUP_GUIDE.md` to describe a finished local-only app: no env vars, no keys, no hosted phases pending.
+- `npx.cmd tsc --noEmit` clean after all changes.
+- Browser verification on a fresh server (port 8112), 0 console errors: sign-up, Home, Explore with Leaflet map and tiles, Profile with real zero counts, Edit profile saving a new name and reflecting it on Home, Settings panel, and logout back to `/login`.
+- Native map rendering remains NEEDS TESTING on a real device/simulator; everything else is COMPLETED.
+- Final state: local-only FRIENDZY is a finished application.
 

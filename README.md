@@ -1,8 +1,19 @@
 # FRIENDZY
 
-A private social application for friends and groups, built with React Native, Expo, TypeScript, Expo Router and Supabase.
+A finished, local-only social app for private friend groups, built with React Native, Expo, TypeScript, Expo Router and on-device SQLite.
 
-**Current status:** Phase 1 (UI foundation) — COMPLETED. Phase 2 (Supabase integration) — IN PROGRESS (deferred by developer choice). Phase 2L (on-device SQLite backend) — COMPLETED as a local prototype. Local sign-up/login/logout and saved groups work offline; the tab screens require a local login. Outings and polls are real and saved on the device: plan an outing, link it to a group, create a poll and vote once per local account. Games are playable offline with built-in prompt decks and a local history of prompts you asked for. Explore has live OpenStreetMap place search and a map (Leaflet on web, a WebView on native), plus searchable offline place ideas with saved favourites, and the Home activity feed is built from your real local actions. All screens now use real or clearly-labelled content — no fake data is presented as real.
+**Status: COMPLETED.** Every screen works with real data saved on this device. There is no server, no account sync and no API key to configure. Internet is only used for the OpenStreetMap map and place search.
+
+## What you can do
+
+- Create a local account, log in, log out and change your display name. Passwords are hashed, never stored as plain text.
+- Create groups, plan outings linked to groups, and make polls with one vote per account.
+- See a Home feed built from your own real actions.
+- Play offline games with built-in prompt decks and save/clear prompt history.
+- Search real places on a live OpenStreetMap map (Leaflet on web, WebView on native), save offline place ideas as favourites, and filter them by category.
+- See real counts and account settings on the Profile tab.
+
+All data stays in `friendzy.db` on this device. Other phones cannot see it. That is intentional: this is a finished single-device app, not a hosted social network.
 
 ## Project structure
 
@@ -10,15 +21,12 @@ A private social application for friends and groups, built with React Native, Ex
 friendzy-application/
 ├── src/
 │   ├── app/          # Screens and navigation (Expo Router, file-based)
-│   ├── components/   # Reusable UI components (the design system will live here)
-│   ├── constants/    # Colors, spacing, typography
-│   ├── context/      # App-wide state (signed-in user)
-│   ├── hooks/        # Reusable React hooks
-│   ├── lib/          # Supabase client, SQLite database and local auth helpers
+│   ├── components/   # Reusable UI components and the Explore map
+│   ├── constants/    # Colours, spacing, typography
+│   ├── context/      # Signed-in user state
+│   ├── lib/          # SQLite database and local services
 │   └── global.css    # Web-only font variables from the Expo template
 ├── assets/           # Images, icons, splash artwork
-├── .env.example      # Template for the two public Supabase values
-├── supabase/         # Database migrations (added in Phase 2)
 ├── app.json          # Expo app configuration
 ├── metro.config.js   # Adds .wasm support required by expo-sqlite on web
 ├── package.json      # Dependencies and commands
@@ -26,10 +34,6 @@ friendzy-application/
 ```
 
 The `@/` alias points to `src/`, so `@/components/button` means `src/components/button.tsx`.
-
-Database migrations live in `supabase/migrations/`. Apply them by pasting the SQL into the Supabase dashboard's SQL Editor — there is no automatic migration runner in this project.
-
-The app also has an on-device SQLite path (`src/lib/local-db.ts`). It saves data on this device only — no account, no server and no sync between friends' phones — and does not replace Supabase.
 
 ## Commands
 
@@ -44,14 +48,19 @@ npm.cmd run ios       # iOS simulator (requires macOS)
 npx.cmd tsc --noEmit  # check TypeScript types
 ```
 
-> On this Windows machine, PowerShell blocks `npm.ps1` scripts. Use `npm.cmd` and `npx.cmd` instead. A newly opened terminal after installation may allow plain `npm`; the `.cmd` form always works.
+> On this Windows machine, PowerShell blocks `npm.ps1` scripts. Use `npm.cmd` and `npx.cmd` instead.
+
+Open the web app at `http://127.0.0.1:<port>` (for example `http://127.0.0.1:8111`), create an account, then use the five tabs.
 
 ## Documentation
 
-- [PROJECT_PLAN.md](./PROJECT_PLAN.md) — phase-by-phase checklist and statuses
-- [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) — what was done and verified
-- [SETUP_GUIDE.md](./SETUP_GUIDE.md) — tool versions and setup/troubleshooting
+- [PROJECT_PLAN.md](./PROJECT_PLAN.md) — final checklist and statuses
+- [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) — what was built and verified
+- [SETUP_GUIDE.md](./SETUP_GUIDE.md) — tool versions, setup and troubleshooting
 
-## Safety note
+## Privacy and limits
 
-Only public Supabase values (`EXPO_PUBLIC_SUPABASE_URL` and the **anon** key) will ever be placed in this app. The `service_role` key must never be committed or shipped in the app.
+- Nothing is uploaded. There are no secrets, keys or `.env` files to set up.
+- OpenStreetMap tile and search requests leave the device; no account data is included in them. Search is button-triggered to respect free usage limits.
+- Password reset by email is impossible offline; the Forgot password screen explains the options.
+- Native map rendering is type-checked but still NEEDS TESTING on a real phone or simulator.

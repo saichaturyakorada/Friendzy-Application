@@ -1,4 +1,3 @@
-import type { User } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import {
@@ -6,68 +5,55 @@ import {
   localSignIn,
   localSignOut,
   localSignUp,
+  updateLocalUserName,
   type LocalUser,
 } from '@/lib/local-auth';
-import { supabase } from '@/lib/supabase';
 
-/** `error` is red; `message` is a friendly note such as "check your email". */
+/** `error` is red; `message` is an optional friendly note. */
 export type AuthResult = {
   error: string | null;
   message?: string | null;
 };
 
-/** One simple user shape, no matter which backend is active. */
+/** The signed-in user, with no password details attached. */
 export type AppUser = {
   id: string;
   email: string;
   fullName: string;
+  createdAt: string;
 };
-
-export type AuthMode = 'supabase' | 'local';
 
 type AuthContextValue = {
   user: AppUser | null;
   loading: boolean;
   error: string | null;
-  mode: AuthMode;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (email: string, password: string, fullName: string) => Promise<AuthResult>;
   signOut: () => Promise<AuthResult>;
-  sendPasswordReset: (email: string) => Promise<AuthResult>;
+  updateProfile: (fullName: string) => Promise<AuthResult>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const AUTH_MODE: AuthMode = supabase ? 'supabase' : 'local';
 
 function messageFromError(value: unknown): string {
   return value instanceof Error ? value.message : 'Something went wrong. Please try again.';
 }
 
-function fromSupabaseUser(user: User | null): AppUser | null {
-  if (!user) return null;
-
-  const metadataName = user.user_metadata?.full_name as string | undefined;
-  return {
-    id: user.id,
-    email: user.email ?? '',
-    fullName: metadataName?.trim() || user.email?.split('@')[0] || 'Friend',
-  };
-}
-
-function fromLocalUser(user: LocalUser | null): AppUser | null {
+function toAppUser(user: LocalUser | null): AppUser | null {
   if (!user) return null;
 
   return {
     id: user.id,
     email: user.email,
     fullName: user.fullName,
+    createdAt: user.createdAt,
   };
 }
 
 /**
- * Holds the signed-in user for the whole app. With Supabase keys present it
- * uses Supabase Auth; otherwise it uses the local SQLite accounts so the app
- * works fully offline. Screens only ever see the one `useAuth()` interface.
+ * Holds the signed-in user for the whole app. Accounts and sessions live in
+ * this device's SQLite database; no account details are sent anywhere.
+ * Screens only ever use `useAuth()`, so they do not need to know the storage.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
@@ -76,49 +62,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    let subscription: { unsubscribe: () => void } | null = null;
-    const client = supabase;
 
-    if (client) {
-      void (async () => {
-        try {
-          const { data } = await client.auth.getSession();
-          if (active) setUser(fromSupabaseUser(data.session?.user ?? null));
-        } catch (caught) {
-          if (active) setError(messageFromError(caught));
-        } finally {
-          if (active) setLoading(false);
-        }
-      })();
-
-      // Keeps `user` in sync after login, logout and token refresh.
-      const { data: listener } = client.auth.onAuthStateChange((_event, nextSession) => {
-        if (active) setUser(fromSupabaseUser(nextSession?.user ?? null));
-      });
-      subscription = listener.subscription;
-    } else {
-      void (async () => {
-        try {
-          const localUser = await getCurrentLocalUser();
-          if (active) setUser(fromLocalUser(localUser));
-        } catch (caught) {
-          if (active) setError(messageFromError(caught));
-        } finally {
-          if (active) setLoading(false);
-        }
-      })();
-    }
+    void (async () => {
+      try {
+        const localUser = await getCurrentLocalUser();
+        if (active) setUser(toAppUser(localUser));
+      } catch (caught) {
+        if (active) setError(messageFromError(caught));
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
 
     return () => {
       active = false;
-      subscription?.unsubscribe();
     };
   }, []);
 
-  /** Re-reads the local session after a successful local sign-in/sign-up. */
-  async function refreshLocalUser(): Promise<void> {
+  /** Re-reads the saved account after a change so every screen updates. */
+  async function refreshUser(): Promise<void> {
     try {
-      setUser(fromLocalUser(await getCurrentLocalUser()));
+      setUser(toAppUser(await getCurrentLocalUser()));
     } catch (caught) {
       setError(messageFromError(caught));
     }
@@ -129,68 +93,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       error,
-      mode: AUTH_MODE,
 
       async signIn(email, password) {
-        if (supabase) {
-          const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-          return { error: authError ? messageFromError(authError) : null };
-        }
-
         const result = await localSignIn(email, password);
-        if (!result.error) await refreshLocalUser();
+        if (!result.error) await refreshUser();
         return result;
       },
 
       async signUp(email, password, fullName) {
-        if (supabase) {
-          const { data, error: authError } = await supabase.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName } },
-          });
-
-          if (authError) return { error: messageFromError(authError) };
-
-          // When email confirmation is enabled, Supabase creates the user but
-          // returns no session until they click the link in their inbox.
-          if (!data.session) {
-            return {
-              error: null,
-              message: 'Account created. Check your email to confirm, then log in.',
-            };
-          }
-
-          return { error: null };
-        }
-
         const result = await localSignUp(fullName, email, password);
-        if (!result.error) await refreshLocalUser();
+        if (!result.error) await refreshUser();
         return result;
       },
 
       async signOut() {
-        if (supabase) {
-          const { error: authError } = await supabase.auth.signOut();
-          return { error: authError ? messageFromError(authError) : null };
-        }
-
         const result = await localSignOut();
         if (!result.error) setUser(null);
         return result;
       },
 
-      async sendPasswordReset(email) {
-        if (supabase) {
-          const { error: authError } = await supabase.auth.resetPasswordForEmail(email);
-          if (authError) return { error: messageFromError(authError) };
-          return { error: null, message: 'Reset link sent. Check your email.' };
-        }
+      async updateProfile(fullName) {
+        if (!user) return { error: 'You need to be signed in to edit your profile.' };
 
-        return {
-          error:
-            'Password reset emails are not available for local accounts. Log out and create a new local account if needed.',
-        };
+        const result = await updateLocalUserName(user.id, fullName);
+        if (!result.error) await refreshUser();
+        return result;
       },
     }),
     [user, loading, error],

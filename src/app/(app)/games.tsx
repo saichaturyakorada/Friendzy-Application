@@ -136,8 +136,8 @@ export default function GamesScreen() {
         {error ? <FriendzyErrorMessage message={error} /> : null}
 
         <Text style={styles.hint}>
-          Pass the device around, or use this with your group in person. Shared play between phones
-          needs a backend and is not available offline.
+          Pass the device around, or use these prompts with your group in person. Everything runs
+          locally on this device.
         </Text>
 
         <Text style={styles.sectionTitle}>Recent prompts</Text>
