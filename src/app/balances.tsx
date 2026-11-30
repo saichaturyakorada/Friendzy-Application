@@ -1,7 +1,9 @@
+import { Redirect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FriendzyButton } from '@/components/ui/button';
 import { FriendzyCard } from '@/components/ui/card';
 import { FriendzyErrorMessage } from '@/components/ui/error-message';
 import { useAuth } from '@/context/auth-context';
@@ -22,7 +24,8 @@ const EMPTY_BALANCE: PersonalBalance = {
 };
 
 export default function BalancesScreen() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { loading: authLoading, user } = useAuth();
   const [balance, setBalance] = useState<PersonalBalance>(EMPTY_BALANCE);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +44,18 @@ export default function BalancesScreen() {
     void load();
   }, [load]);
 
+  if (authLoading) return null;
+  if (!user) return <Redirect href="/login" />;
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
+        <FriendzyButton
+          label="← Back to Home"
+          onPress={() => router.push('/home')}
+          variant="ghost"
+          fullWidth
+        />
         <Text style={styles.title}>Your balances</Text>
         <Text style={styles.subtitle}>{user?.fullName ?? 'You'}</Text>
         <Text style={styles.note}>

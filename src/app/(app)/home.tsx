@@ -187,6 +187,22 @@ export default function HomeScreen() {
               fullWidth
             />
           </View>
+          <View style={styles.quickAction}>
+            <FriendzyButton
+              label="Split expense"
+              onPress={() => router.push('/expenses')}
+              variant="secondary"
+              fullWidth
+            />
+          </View>
+          <View style={styles.quickAction}>
+            <FriendzyButton
+              label="My balances"
+              onPress={() => router.push('/balances')}
+              variant="secondary"
+              fullWidth
+            />
+          </View>
         </View>
 
         {showOutingForm ? (
@@ -371,11 +387,13 @@ const styles = StyleSheet.create({
   },
   quickActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: FriendzySpacing.sm,
     marginTop: FriendzySpacing.sm,
   },
   quickAction: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '48%',
   },
   form: {
     gap: FriendzySpacing.lg,

@@ -1,3 +1,4 @@
+import { Redirect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -25,7 +26,8 @@ import {
 import { listLocalGroupMembers, listLocalGroups, type GroupMember, type LocalGroup } from '@/lib/local-groups';
 
 export default function ExpensesScreen() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { loading: authLoading, user } = useAuth();
   const [groups, setGroups] = useState<LocalGroup[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [members, setMembers] = useState<GroupMember[]>([]);
@@ -141,9 +143,18 @@ export default function ExpensesScreen() {
     await loadExpenses();
   }
 
+  if (authLoading) return null;
+  if (!user) return <Redirect href="/login" />;
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <FriendzyButton
+          label="← Back to Home"
+          onPress={() => router.push('/home')}
+          variant="ghost"
+          fullWidth
+        />
         <Text style={styles.title}>Split an expense</Text>
         <Text style={styles.subtitle}>
           Enter what each person paid, then split the total. Everything stays on this device.

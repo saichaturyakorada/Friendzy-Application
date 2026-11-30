@@ -391,9 +391,16 @@
 
 ## 2026-11-30 — Local expense splitting and personal balances
 
-- Added local-only expense splitting: record each person's contribution and share in integer cents, split equally in one tap, or enter custom shares. Added `Split` and `Balances` tabs so every local account gets its own view.
+- Added local-only expense splitting: record each person's contribution and share in integer cents, split equally in one tap, or enter custom shares. Added personal Split expense and Balances screens so every local account gets its own view.
 - Added SQLite tables `local_expenses`, `local_expense_contributions` and `local_expense_shares`; group deletion now removes linked expenses too. Home activity includes saved expenses.
 - Personal balances use a greedy settlement pass so each account sees only its own "who pays whom" rows.
 - Browser verification on port 8081: created a group as account A, joined as account B, saved a 120.00 dinner paid by A with 60.00 shares, then confirmed B saw "You owe 60.00" and A saw "You are owed 60.00" with matching settlement rows. 0 console errors.
 - `npx.cmd tsc --noEmit` clean and static web build passed.
+
+## 2026-11-30 — Expense screens moved into Home
+
+- Removed the Split and Balances bottom tabs after feedback. The bottom bar is back to Home, Groups, Explore, Games and Profile.
+- Added "Split expense" and "My balances" quick actions to the Home screen. Both screens are reached from Home, include a Back to Home button, and keep their own auth guard outside the tab route group.
+- Removed the duplicate expense buttons from the Groups screen.
+- Browser verification on port 8081 with one tab: Home shows five tabs plus both new quick actions, each opens its own screen with no tab bar, Back to Home returns correctly, and the saved 120.00 expense still shows the same 60.00 settlement. 0 console errors. `npx.cmd tsc --noEmit` and the static web build passed.
 

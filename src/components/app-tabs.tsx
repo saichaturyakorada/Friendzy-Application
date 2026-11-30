@@ -15,7 +15,7 @@ import {
 
 type TabIcon = ComponentProps<typeof SymbolView>['name'];
 
-/** The seven main destinations. Names match the files in src/app/(app). */
+/** The five main destinations. Names match the files in src/app/(app). */
 const tabs: { name: string; href: Href; label: string; icon: TabIcon }[] = [
   {
     name: 'home',
@@ -28,18 +28,6 @@ const tabs: { name: string; href: Href; label: string; icon: TabIcon }[] = [
     href: '/groups',
     label: 'Groups',
     icon: { ios: 'person.3.fill', android: 'groups', web: 'groups' },
-  },
-  {
-    name: 'expenses',
-    href: '/expenses',
-    label: 'Split',
-    icon: { ios: 'receipt.fill', android: 'receipt_long', web: 'receipt_long' },
-  },
-  {
-    name: 'balances',
-    href: '/balances',
-    label: 'Balances',
-    icon: { ios: 'dollarsign.circle.fill', android: 'payments', web: 'payments' },
   },
   {
     name: 'explore',

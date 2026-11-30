@@ -18,7 +18,7 @@ A GitHub Action builds and publishes the app to that address on every push; see 
 
 - Create a local account, log in, log out and change your display name. Passwords are hashed, never stored as plain text.
 - Create groups, join with a local code, leave joined groups, delete groups you created, plan outings linked to groups, and make polls with one vote per account.
-- Split expenses inside a group: record what each person contributed, split equally or set custom shares, and open the Balances screen to see who pays whom.
+- Split expenses inside a group from the Home screen: record what each person contributed, split equally or set custom shares, and open My balances to see who pays whom.
 - See a Home feed built from your own real actions.
 - Play offline games with built-in prompt decks and save/clear prompt history.
 - Find real places near you: allow location once, choose a distance (2–25 km), and get cafés, food, parks, museums and cinemas sorted by distance. "Show on map" centres the map on any result.
