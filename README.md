@@ -2,7 +2,9 @@
 
 A finished, local-only social app for private friend groups, built with React Native, Expo, TypeScript, Expo Router and on-device SQLite.
 
-**Status: COMPLETED.** Every screen works with real data saved on this device. There is no server, no account sync and no API key to configure. Internet is only used for the OpenStreetMap map and place search.
+**Status: COMPLETED.** Every screen works with real data saved on this device. There is no server, no account sync and no API key to configure. Internet is only used for the OpenStreetMap map, place search and nearby places.
+
+**Want a link that opens the app?** See [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md) — a GitHub Action builds and publishes the real app to GitHub Pages on every push.
 
 ## What you can do
 
@@ -29,6 +31,9 @@ friendzy-application/
 │   └── global.css    # Web-only font variables from the Expo template
 ├── assets/           # Images, icons, splash artwork
 ├── app.json          # Expo app configuration
+├── app.config.js     # Adds the GitHub Pages base path only during publishing
+├── public/           # Static files copied into the web build (.nojekyll)
+├── .github/workflows/ # GitHub Action that deploys to Pages
 ├── metro.config.js   # Adds .wasm support required by expo-sqlite on web
 ├── package.json      # Dependencies and commands
 └── tsconfig.json     # TypeScript configuration
@@ -39,6 +44,8 @@ The `@/` alias points to `src/`, so `@/components/button` means `src/components/
 ## Easiest way to start
 
 Double-click `START_APP.bat` in this folder. It opens a terminal, installs packages on first run, starts the app in your web browser and keeps the window open. Press Ctrl+C in that window to stop it.
+
+Or open the app from its GitHub Pages link (see [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md)). Both versions are the same app, but each address has its own private local data.
 
 ## Commands
 
@@ -62,6 +69,7 @@ Open the web app at `http://127.0.0.1:<port>` (for example `http://127.0.0.1:811
 - [PROJECT_PLAN.md](./PROJECT_PLAN.md) — final checklist and statuses
 - [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) — what was built and verified
 - [SETUP_GUIDE.md](./SETUP_GUIDE.md) — tool versions, setup and troubleshooting
+- [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md) — publish the app so a GitHub link runs it
 
 ## Privacy and limits
 

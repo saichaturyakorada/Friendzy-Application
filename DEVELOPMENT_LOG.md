@@ -340,3 +340,14 @@
 - Browser verification on port 8081 using a simulated Paris location, 0 console errors and 0 failed requests: "Showing places near Paris" appeared with real venues (for example Le Paradis, Square Jean XXIII, Mineralogy Museum), categories and distances; "Show on map" opened the correct popup and loaded 8 tiles; a 2 km search returned only places within 1.9 km; a denied-permission simulation showed the friendly settings message.
 - Native permission prompt and map rendering remain NEEDS TESTING on a real phone/simulator; everything else is COMPLETED.
 
+## 2026-11-30 — GitHub Pages deployment (a link that runs the app)
+
+- Developer clarified that pushing code to GitHub was not enough: they wanted the GitHub link to open the running app. Checked Expo SDK 58 static-rendering docs and the CLI source: `experiments.baseUrl` in the Expo config drives asset paths and router links, and GitHub Pages project sites live at `/REPO-NAME/`.
+- Added `app.config.js`, which keeps `app.json` as the source of truth but sets `experiments.baseUrl` from `GITHUB_REPOSITORY` (automatically supplied by Actions) or an optional `EXPO_BASE_PATH`. Verified with `expo config --type public`: empty locally, `/friendzy` when `GITHUB_REPOSITORY=your-name/friendzy`.
+- Changed `web.output` from `server` to `static`, added `npm.cmd run build:web`, and added `public/.nojekyll` so GitHub does not hide Expo's `_expo` asset folder.
+- Added `.github/workflows/deploy-pages.yml`: checkout, Node 22 with npm cache, `npm ci`, `expo export --platform web`, upload `dist`, deploy to Pages on every push to `main`, with the required `pages: write` / `id-token: write` permissions.
+- `npm.cmd run build:web` succeeded with the simulated base path: 20 static routes and 19 bundles, including the expo-sqlite worker at `/friendzy/_expo/static/js/web/worker-*.js`.
+- Verified the exported files in a Pages-style subfolder (`http://127.0.0.1:8084/friendzy/`) with a small local static server that mimics clean URLs. Onboarding skip, registration, SQLite save, direct deep link to `/friendzy/explore`, simulated Paris nearby search and "Show on map" all worked with 0 console errors and 0 failed requests.
+- Added `DEPLOY_GUIDE.md` with the exact GitHub steps (create public repo, push, set Pages source to GitHub Actions, open the published URL) and the note that the Pages site has its own separate local database. Updated README, SETUP_GUIDE and PROJECT_PLAN.
+- The live GitHub publish itself is a developer step: this machine has no `git remote` configured yet.
+

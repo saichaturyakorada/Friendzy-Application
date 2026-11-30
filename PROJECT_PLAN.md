@@ -52,6 +52,16 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - [x] Add working "Edit profile" (change display name) and "Settings" panels
 - [x] Final TypeScript check, web browser verification with zero console errors, final commit
 
+## Phase 9 — Shareable GitHub Pages link — COMPLETED
+
+- [x] Switch `web.output` to `static` so Expo produces hostable files in `dist/`
+- [x] Add `app.config.js` to use the repository name as the base path on Pages, with an empty base path locally
+- [x] Add `public/.nojekyll` so GitHub serves Expo's `_expo` scripts
+- [x] Add `.github/workflows/deploy-pages.yml` to build and publish on every push to `main`
+- [x] Add `npm.cmd run build:web` and `DEPLOY_GUIDE.md` with push/enable-Pages steps
+- [x] Verify the built site under a Pages-style `/friendzy/` subfolder: sign-up, SQLite, nearby places and map all worked with 0 console errors
+- Note: the final publish happens on the developer's GitHub account after they push (documented in DEPLOY_GUIDE.md)
+
 ## Verification summary
 
 - `npx.cmd tsc --noEmit` — clean
@@ -59,6 +69,7 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - Browser checks: sign-up, login, logout, protected routes, groups, outings, polls/voting, games/history, Explore search/map, favourites and Profile — all working with 0 console errors
 - Nearby places verified with a simulated location: city detected, real venues returned, radius respected, permission-denied message shown, results opened on the map
 - Native map and native location permission type-check; device/simulator run is NEEDS TESTING
+- Static export (`npm.cmd run build:web`) succeeded; Pages-style subfolder test passed sign-up, registration, local SQLite, deep link `/friendzy/explore`, simulated nearby search and map popup with 0 console errors and 0 failed requests
 
 ## Explicitly not part of this app
 

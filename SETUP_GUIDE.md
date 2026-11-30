@@ -14,6 +14,8 @@
 
 Double-click `START_APP.bat` in this folder. It sets up Node, installs packages the first time, and starts FRIENDZY in your web browser. Press Ctrl+C in the terminal window to stop it.
 
+To open the app from a **GitHub link** instead, follow [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md). The GitHub Action builds and publishes the real app to GitHub Pages automatically.
+
 ## Daily commands
 
 If you prefer typing, open PowerShell in this folder and run:
@@ -24,6 +26,7 @@ npm.cmd start         # development server with QR code
 npm.cmd run web       # browser preview
 npm.cmd run android   # Android emulator or connected device
 npm.cmd run ios       # iOS simulator (requires macOS)
+npm.cmd run build:web # build the static site into dist/ (for GitHub Pages)
 npx.cmd tsc --noEmit  # type check
 ```
 
@@ -48,6 +51,7 @@ Internet is needed only for OpenStreetMap map tiles, place search and "Places ne
 - Accounts, sessions, groups, outings, polls, votes, favourites and game prompts are all stored there.
 - Logging out does not delete data. Creating a new account leaves the old account's data in the database but hidden.
 - Clearing app data (or uninstalling) removes everything. There is no cloud backup.
+- The GitHub Pages version uses the same app but a different browser address, so it has its **own separate database**. Create an account again there; your local data is not copied or uploaded.
 
 ## Troubleshooting
 
