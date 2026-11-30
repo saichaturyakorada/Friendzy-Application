@@ -303,3 +303,19 @@
 - Verified by launching the batch file with `--port 8114`: Expo started and `http://127.0.0.1:8114/register` returned HTTP 200. The test server was then stopped.
 - Documented the launcher in `README.md` and `SETUP_GUIDE.md`.
 
+## 2026-11-30 — Launcher cache fix
+
+- Developer reported a "Failed to fetch" overlay on the browser screen after clicking Log in. Investigation showed the error came from stale browser tabs pointing at test servers on ports 8081/8082/8115 that had already been stopped — not from app code. TypeScript was clean and a fresh page had 0 console errors.
+- Changed `START_APP.bat` to run `npm.cmd run web -- --clear %*` so stale Metro cache is cleared on every start. Closed the stale tabs and started one fresh server on port 8081; login page loaded with 0 console errors.
+- Commit: `ae0065a`.
+
+## 2026-11-30 — Juicier Games
+
+- Developer said the games felt too simple and boring. Expanded `src/lib/local-games.ts`: each deck now has an emoji icon and an accent colour, prompts grew from ~6 to 12 per deck, and a new `pickSurprisePrompt()` powers a "🎲 Surprise me" button that picks a random deck and prompt.
+- Added `src/components/games/celebration.tsx`: a short local confetti burst (14 animated pieces) that replays every third streak via a `burstId` prop. Uses React Native `Animated`, no extra package.
+- Rewrote `src/app/(app)/games.tsx`: prompt cards pop in with a spring animation, score/streak/best-stat chips, a hype meter that fills with each round, hype labels (READY → WARMING UP → ON FIRE → UNSTOPPABLE), "Nailed it!" scoring for conversation decks, Reveal answer + Got it/Not quite scoring for Quick Quiz, reset session, and the existing local history preserved.
+- Fixed one TypeScript issue: React Native 0.88 exposes `StyleSheet.absoluteFill` but not `absoluteFillObject`, so the confetti overlay uses the array form `[StyleSheet.absoluteFill, styles.overlay]`.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081, 0 console errors: initial READY state; "Nailed it!" moved to WARMING UP; Reset returned to READY; three consecutive scores showed 21 points, streak 3, best 3, "ON FIRE 🔥" and a confetti burst; Quick Quiz reveal/score and Surprise me both worked. Game history still saves only explicitly requested prompts.
+- No new package, key or network call was added — all of it stays local on the device.
+
