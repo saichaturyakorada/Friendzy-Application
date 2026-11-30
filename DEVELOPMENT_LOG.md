@@ -319,3 +319,13 @@
 - Browser verification on port 8081, 0 console errors: initial READY state; "Nailed it!" moved to WARMING UP; Reset returned to READY; three consecutive scores showed 21 points, streak 3, best 3, "ON FIRE 🔥" and a confetti burst; Quick Quiz reveal/score and Surprise me both worked. Game history still saves only explicitly requested prompts.
 - No new package, key or network call was added — all of it stays local on the device.
 
+## 2026-11-30 — 100 unique prompts per game
+
+- Developer asked for questions not to repeat and for at least 100 different questions in each game.
+- Expanded `src/lib/local-games.ts` to exactly 100 prompts in each of the five decks: **500 unique prompts total**. Checked by counting entries per deck and confirming all 500 texts are distinct.
+- Changed `pickGamePrompt(gameId, seenTexts)` and `pickSurprisePrompt(seenTexts)` to take the list of already-shown prompts and pick only from the ones not yet seen. When a deck is exhausted (after 100) the cycle restarts, so it can still be played forever.
+- Games screen now keeps a `seenRef` set: it is seeded from saved local history on first load, updated on every prompt shown, cleared by "Clear history", and reset automatically when a deck is exhausted. If the starting prompt was already seen in an earlier session, it is swapped for a fresh one after history loads.
+- Updated the on-screen note to say "500 unique prompts built in — no repeats until you have seen them all."
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081, 0 console errors: 30 consecutive "Next prompt" draws gave 30 unique Truth or Dare prompts; after a full page reload the shown prompt changed to another unseen one; 10 consecutive Would You Rather prompts were all unique; Quick Quiz still reveals its answer; UI reports 500.
+

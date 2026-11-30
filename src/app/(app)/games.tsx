@@ -31,6 +31,7 @@ import {
   GAME_DECKS,
   pickGamePrompt,
   pickSurprisePrompt,
+  TOTAL_PROMPTS,
   type GameId,
   type GamePrompt,
 } from '@/lib/local-games';
@@ -55,7 +56,7 @@ function hypeLabel(streak: number): string {
 
 export default function GamesScreen() {
   const [selectedId, setSelectedId] = useState<GameId>('truth');
-  const [current, setCurrent] = useState<GamePrompt>(() => pickGamePrompt('truth', null));
+  const [current, setCurrent] = useState<GamePrompt>(() => pickGamePrompt('truth', []));
   const [round, setRound] = useState(1);
   const [showAnswer, setShowAnswer] = useState(false);
   const [history, setHistory] = useState<GameHistoryItem[]>([]);
@@ -71,6 +72,11 @@ export default function GamesScreen() {
   const stageOpacity = useRef(new Animated.Value(0)).current;
   const stageScale = useRef(new Animated.Value(0.96)).current;
   const meterWidth = useRef(new Animated.Value(0)).current;
+
+  // Prompts already shown this session (seeded from saved history), so the
+  // same question is never shown twice until the whole deck is used up.
+  const seenRef = useRef<Set<string>>(new Set());
+  const didSeedRef = useRef(false);
 
   const selectedDeck = GAME_DECKS.find((game) => game.id === selectedId) ?? GAME_DECKS[0];
   const isQuiz = selectedDeck.id === 'quiz' && Boolean(current.answer);
@@ -88,6 +94,17 @@ export default function GamesScreen() {
   useEffect(() => {
     void loadHistory();
   }, [loadHistory]);
+
+  // On first load, seed the seen list from saved history. If the starting
+  // prompt was already seen in an earlier session, swap it for a fresh one.
+  useEffect(() => {
+    if (loading || didSeedRef.current) return;
+    didSeedRef.current = true;
+    seenRef.current = new Set(history.map((item) => item.prompt));
+    setCurrent((shown) =>
+      seenRef.current.has(shown.text) ? pickGamePrompt(selectedId, Array.from(seenRef.current)) : shown,
+    );
+  }, [loading, history, selectedId]);
 
   // Every new prompt pops in gently so the screen feels alive.
   useEffect(() => {
@@ -152,8 +169,17 @@ export default function GamesScreen() {
     award(points, `+${points} points · streak ×${streak + 1}`);
   }
 
+  /** Returns a prompt this player has not seen, restarting only after 100. */
+  function nextUniquePrompt(id: GameId): GamePrompt {
+    const deck = GAME_DECKS.find((game) => game.id === id) ?? GAME_DECKS[0];
+    if (seenRef.current.size >= deck.prompts.length) seenRef.current.clear();
+    const prompt = pickGamePrompt(id, Array.from(seenRef.current));
+    seenRef.current.add(prompt.text);
+    return prompt;
+  }
+
   function selectGame(id: GameId) {
-    const prompt = pickGamePrompt(id, current.text);
+    const prompt = nextUniquePrompt(id);
     setSelectedId(id);
     setCurrent(prompt);
     setRound(1);
@@ -163,7 +189,9 @@ export default function GamesScreen() {
   }
 
   function handleSurprise() {
-    const { gameId, prompt } = pickSurprisePrompt();
+    if (seenRef.current.size >= TOTAL_PROMPTS) seenRef.current.clear();
+    const { gameId, prompt } = pickSurprisePrompt(Array.from(seenRef.current));
+    seenRef.current.add(prompt.text);
     setSelectedId(gameId);
     setCurrent(prompt);
     setRound(1);
@@ -173,7 +201,7 @@ export default function GamesScreen() {
   }
 
   function nextPrompt() {
-    const prompt = pickGamePrompt(selectedId, current.text);
+    const prompt = nextUniquePrompt(selectedId);
     setCurrent(prompt);
     setRound((value) => value + 1);
     setShowAnswer(false);
@@ -194,6 +222,7 @@ export default function GamesScreen() {
     setError(null);
     try {
       await clearLocalGameHistory();
+      seenRef.current.clear();
       await loadHistory();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Could not clear game history.');
@@ -210,7 +239,8 @@ export default function GamesScreen() {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.localNote}>
-          Prompts are built into the app — no internet, account or friends needed.
+          {TOTAL_PROMPTS} unique prompts built in — no repeats until you have seen them all. No internet
+          needed.
         </Text>
 
         <Text style={styles.title}>Games</Text>
