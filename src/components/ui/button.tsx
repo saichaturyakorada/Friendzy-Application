@@ -32,7 +32,7 @@ export function FriendzyButton({
   fullWidth = false,
 }: FriendzyButtonProps) {
   const unavailable = disabled || loading;
-  const labelColor = variant === 'primary' ? FriendzyColors.white : FriendzyColors.primary;
+  const labelColor = variant === 'primary' ? FriendzyColors.white : FriendzyColors.primaryDark;
 
   return (
     <Pressable

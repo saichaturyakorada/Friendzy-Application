@@ -7,3 +7,31 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+/* Keep the OpenStreetMap popup visually quiet and on-palette. */
+.leaflet-container {
+  font-family: var(--font-display);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #ffffff;
+  color: #2f3e46;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(47, 62, 70, 0.12);
+}
+
+.leaflet-popup-content {
+  color: #2f3e46;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.leaflet-popup-content a {
+  color: #52796f;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.82) !important;
+  color: #52796f !important;
+}

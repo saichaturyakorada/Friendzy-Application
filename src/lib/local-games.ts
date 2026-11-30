@@ -467,7 +467,7 @@ export const GAME_DECKS: GameDeck[] = [
     name: 'Random Questions',
     detail: 'A fresh question every round',
     icon: '🎲',
-    accent: FriendzyColors.lavender,
+    accent: FriendzyColors.accent,
     prompts: [
       { text: "If you could have any superpower for one day, what would it be?" },
       { text: "What is your favourite way to spend a rainy afternoon?" },

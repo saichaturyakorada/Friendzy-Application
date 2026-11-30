@@ -38,7 +38,10 @@ export default function LiveMap({ place }: LiveMapProps) {
       // web bundler cannot serve and would otherwise produce 404 errors.
       const icon = L.divIcon({
         className: '',
-        html: '<div style="font-size:26px;line-height:28px;text-align:center;">📍</div>',
+        html:
+          '<div style="width:22px;height:22px;margin:3px;border-radius:50% 50% 50% 0;' +
+          'transform:rotate(-45deg);background:#52796F;border:3px solid #FFFFFF;' +
+          'box-shadow:0 2px 8px rgba(47,62,70,0.3);"></div>',
         iconSize: [28, 28],
         iconAnchor: [14, 28],
         popupAnchor: [0, -26],

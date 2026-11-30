@@ -1,34 +1,37 @@
 /**
  * FRIENDZY design tokens.
  *
- * A "design token" is a named value for something visual, such as a colour or
- * a gap between elements. Components import these names instead of repeating
- * raw values like '#7C5CFC' everywhere. If we change a colour here, the whole
- * app changes with it.
- *
- * `as const` tells TypeScript these values are fixed. That helps catch typos
- * such as FriendzyColors.primry at development time.
+ * A calm, minimalist palette: soft sage surfaces, deep green actions and
+ * dark slate text. Screens import these names instead of raw hex values, so
+ * one change here updates the whole app.
  */
 
 export const FriendzyColors = {
-  primary: '#7C5CFC',
-  primaryDark: '#6244D6',
-  primarySoft: '#F1ECFF',
-  lavender: '#B9A7F7',
+  /** Deep sage — main actions and links. */
+  primary: '#52796F',
+  /** Dark slate green — pressed states and strong accents. */
+  primaryDark: '#354F52',
+  /** Light sage — soft fills, chips and selected backgrounds. */
+  primarySoft: '#CAD2C5',
+  /** Mid sage — gentle highlights and decorative details. */
+  accent: '#84A98C',
 
+  /** Clean neutral base so the green palette can breathe. */
   background: '#FFFFFF',
-  surface: '#F7F6FA',
-  border: '#E8E5F1',
+  surface: '#F6F8F4',
+  border: '#CAD2C5',
 
-  text: '#211F2B',
-  textSecondary: '#6F6B7D',
+  /** Darkest palette colour — readable headings and body text. */
+  text: '#2F3E46',
+  textSecondary: '#52796F',
 
-  success: '#2E9E6B',
-  error: '#E5484D',
-  warning: '#F5A524',
+  /** Semantic colours kept distinct, but restrained. */
+  success: '#52796F',
+  error: '#B45757',
+  warning: '#84A98C',
 
   white: '#FFFFFF',
-  black: '#000000',
+  black: '#2F3E46',
 } as const;
 
 /** Consistent gaps and padding, measured in device-independent pixels. */
@@ -42,12 +45,12 @@ export const FriendzySpacing = {
   xxxl: 32,
 } as const;
 
-/** Rounded corners for cards, buttons and inputs. */
+/** Simple, soft corners — no heavy decoration. */
 export const FriendzyRadius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 6,
+  md: 10,
+  lg: 14,
+  xl: 18,
   pill: 999,
 } as const;
 
@@ -70,23 +73,22 @@ export const FriendzyFontWeight = {
 } as const;
 
 /**
- * Subtle shadows. `shadow*` properties are used by iOS/web; `elevation` is
- * the Android equivalent. Including both keeps cards looking similar on each
- * platform.
+ * Barely-there shadows. Minimalist screens rely on spacing and colour rather
+ * than strong elevation. `elevation` is the Android equivalent.
  */
 export const FriendzyShadow = {
   card: {
     shadowColor: FriendzyColors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.07,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 1,
   },
   raised: {
     shadowColor: FriendzyColors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 2,
   },
 } as const;

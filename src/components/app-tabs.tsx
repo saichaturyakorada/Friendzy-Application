@@ -9,6 +9,7 @@ import {
   FriendzyColors,
   FriendzyFontWeight,
   FriendzyFontSize,
+  FriendzyRadius,
   FriendzySpacing,
 } from '@/constants/friendzy-theme';
 
@@ -85,14 +86,14 @@ function TabButton({ isFocused, label, icon, tabPath, ...props }: TabButtonProps
   // Deriving focus from the URL keeps the active tab highlighted reliably on
   // all platforms, including a direct page load.
   const focused = Boolean(isFocused) || pathname === tabPath;
-  const color = focused ? FriendzyColors.primary : FriendzyColors.textSecondary;
+  const color = focused ? FriendzyColors.primaryDark : FriendzyColors.primary;
 
   return (
     <Pressable
       {...props}
       accessibilityRole="tab"
       accessibilityState={{ selected: focused }}
-      style={styles.tabButton}>
+      style={[styles.tabButton, focused && styles.activeTab]}>
       <SymbolView name={icon} size={22} tintColor={color} />
       <Text style={[styles.label, { color }]}>{label}</Text>
     </Pressable>
@@ -122,6 +123,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
     minHeight: 48,
+    borderRadius: FriendzyRadius.md,
+  },
+  activeTab: {
+    backgroundColor: FriendzyColors.surface,
   },
   label: {
     fontSize: FriendzyFontSize.caption,

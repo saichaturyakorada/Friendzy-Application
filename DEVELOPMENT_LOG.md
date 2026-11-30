@@ -374,3 +374,11 @@
 - `npx.cmd tsc --noEmit` clean.
 - Browser verification on port 8081: created a group as one account, signed out, registered a second account, joined with the generated code, and saw 2 members with both names. 0 console errors.
 
+## 2026-11-30 — Minimalist sage redesign
+
+- Applied the supplied palette across the app: `#CAD2C5` light sage, `#84A98C` mid sage, `#52796F` deep sage, `#354F52` dark slate and `#2F3E46` darkest slate. `src/constants/friendzy-theme.ts` is the single source of truth, with the legacy `src/constants/theme.ts`, navigation theme, splash/icon colours and Leaflet popup styles aligned too.
+- Simplified the visual language: softer corners, much lighter shadows, calm white surface with pale sage accents, dark-slate body text, and a quieter active tab treatment. Buttons, inputs, cards, errors and game accents all use the palette.
+- Replaced the blue template gradients and the old purple theme with sage equivalents; removed the obsolete `lavender` token from game accents and confetti.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification on port 8081: Login and Home rendered on-palette with active tab `#354F52`, inactive tabs `#52796F`, cards with `#CAD2C5` borders, and 0 console errors.
+

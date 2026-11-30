@@ -5,7 +5,7 @@ import { FriendzyColors, FriendzyRadius } from '@/constants/friendzy-theme';
 
 const CONFETTI_COLORS = [
   FriendzyColors.primary,
-  FriendzyColors.lavender,
+  FriendzyColors.accent,
   FriendzyColors.success,
   FriendzyColors.warning,
   FriendzyColors.primaryDark,
