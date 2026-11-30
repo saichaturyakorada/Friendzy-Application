@@ -297,3 +297,9 @@
 - Native map rendering remains NEEDS TESTING on a real device/simulator; everything else is COMPLETED.
 - Final state: local-only FRIENDZY is a finished application.
 
+## 2026-11-30 — Double-click launcher
+
+- Developer asked how to open the app from the project folder. Added `START_APP.bat` so no terminal setup is needed: it moves to its own folder, puts Node on PATH, installs packages only when `node_modules` is missing, then runs `npm.cmd run web -- %*` so the browser opens automatically. Extra arguments can still be passed (for example `START_APP.bat --port 8114`).
+- Verified by launching the batch file with `--port 8114`: Expo started and `http://127.0.0.1:8114/register` returned HTTP 200. The test server was then stopped.
+- Documented the launcher in `README.md` and `SETUP_GUIDE.md`.
+

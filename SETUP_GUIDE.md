@@ -10,9 +10,13 @@
 | Git | 2.56.1 | Version control |
 | Expo SDK | 58.1.0 | React Native framework |
 
+## Easiest way to open the app
+
+Double-click `START_APP.bat` in this folder. It sets up Node, installs packages the first time, and starts FRIENDZY in your web browser. Press Ctrl+C in the terminal window to stop it.
+
 ## Daily commands
 
-Open PowerShell in this folder and run:
+If you prefer typing, open PowerShell in this folder and run:
 
 ```powershell
 npm.cmd install       # first time, or after package changes

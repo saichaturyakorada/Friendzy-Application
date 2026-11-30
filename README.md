@@ -35,6 +35,10 @@ friendzy-application/
 
 The `@/` alias points to `src/`, so `@/components/button` means `src/components/button.tsx`.
 
+## Easiest way to start
+
+Double-click `START_APP.bat` in this folder. It opens a terminal, installs packages on first run, starts the app in your web browser and keeps the window open. Press Ctrl+C in that window to stop it.
+
 ## Commands
 
 Run these in PowerShell from this folder:
