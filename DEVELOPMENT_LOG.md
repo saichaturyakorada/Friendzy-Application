@@ -359,3 +359,10 @@
 - Browser verification: two tabs on port 8081 — the second showed the friendly message with 0 console errors; after closing all tabs, a single tab completed registration and reached Home with 0 console errors.
 - Updated SETUP_GUIDE.md and DEPLOY_GUIDE.md with the one-tab rule and the friendly message.
 
+## 2026-11-30 — Remove the stray dot on Games
+
+- Developer spotted a random yellow dot on the Games screen. Cause: `Celebration` rendered 14 confetti pieces at full opacity even when `burstId` was 0 (before any streak), so the yellow piece was visible while idle.
+- Changed the initial `fade` value to 0 in `src/components/games/celebration.tsx`; the existing effect still sets it to 1 and animates it out whenever a burst is triggered.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification: idle Games screen had 14 confetti pieces with opacity 0; three "Nailed it!" taps produced visible fading pieces, which returned to opacity 0 afterwards. 0 console errors.
+

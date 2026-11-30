@@ -21,7 +21,8 @@ export default function Celebration({ burstId }: CelebrationProps) {
   const animations = useRef(
     Array.from({ length: 14 }, () => ({
       move: new Animated.Value(0),
-      fade: new Animated.Value(1),
+      // Hidden until a streak triggers a burst (burstId 0 means "never yet").
+      fade: new Animated.Value(0),
     })),
   ).current;
 
