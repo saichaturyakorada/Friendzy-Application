@@ -70,6 +70,7 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - Nearby places verified with a simulated location: city detected, real venues returned, radius respected, permission-denied message shown, results opened on the map
 - Native map and native location permission type-check; device/simulator run is NEEDS TESTING
 - Static export (`npm.cmd run build:web`) succeeded; Pages-style subfolder test passed sign-up, registration, local SQLite, deep link `/friendzy/explore`, simulated nearby search and map popup with 0 console errors and 0 failed requests
+- Web SQLite is now single-tab safe: a second tab shows a friendly message instead of the `createSyncAccessHandle` browser error; single-tab registration re-verified with 0 console errors
 
 ## Explicitly not part of this app
 

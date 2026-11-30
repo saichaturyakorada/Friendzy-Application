@@ -351,3 +351,11 @@
 - Added `DEPLOY_GUIDE.md` with the exact GitHub steps (create public repo, push, set Pages source to GitHub Actions, open the published URL) and the note that the Pages site has its own separate local database. Updated README, SETUP_GUIDE and PROJECT_PLAN.
 - The live GitHub publish itself is a developer step: this machine has no `git remote` configured yet.
 
+## 2026-11-30 — Fix for the browser multi-tab database error
+
+- Developer reported the exact browser error on the live site: `Failed to execute 'createSyncAccessHandle' ... another open Access Handle`. This happens when the app is open in two tabs on the same address; Expo SQLite's web storage allows only one owner.
+- Added a Web Locks single-tab guard in `src/lib/local-db.ts`: the first tab claims the `friendzy-database` lock for its lifetime; a second tab receives the friendly message "FRIENDZY is already open in another tab. Close that tab, then reload this page to create your account." instead of crashing. Browsers without Web Locks fall back to a short retry that converts the raw error into the same message.
+- `npx.cmd tsc --noEmit` clean.
+- Browser verification: two tabs on port 8081 — the second showed the friendly message with 0 console errors; after closing all tabs, a single tab completed registration and reached Home with 0 console errors.
+- Updated SETUP_GUIDE.md and DEPLOY_GUIDE.md with the one-tab rule and the friendly message.
+

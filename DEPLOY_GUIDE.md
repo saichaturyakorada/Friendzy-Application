@@ -58,7 +58,7 @@ Open it — the app runs there. From then on, every push to `main` updates the l
 - **Create your account again on the GitHub link.** The data in `START_APP.bat` lives at `http://127.0.0.1:8081`; the GitHub site is a different address, so browsers keep its data separate on purpose.
 - **Pages is HTTPS**, so "Find places near me" works there. On your own computer, keep using `127.0.0.1` (not plain `localhost`) for location.
 - **OpenStreetMap is still the only internet service used** — no keys, no accounts, no payment.
-- **One tab at a time** for the web app. Two tabs on the same address can fight over the browser database.
+- **One tab at a time** for the web app. If a second tab is opened, it shows a friendly "already open in another tab" message — close the other tab and reload.
 - To build the exact published files yourself: `npm.cmd run build:web`, then look in the `dist` folder. `dist` is intentionally not committed to Git.
 
 ## If the link shows 404 or a blank page

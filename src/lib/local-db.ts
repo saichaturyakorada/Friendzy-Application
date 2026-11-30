@@ -8,8 +8,67 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
  * screen can safely call it without worrying about setup order.
  */
 const DATABASE_NAME = 'friendzy.db';
+const SINGLE_TAB_LOCK = 'friendzy-database';
+const TAB_MESSAGE =
+  'FRIENDZY is already open in another tab. Close that tab, then reload this page to create your account.';
 
 let databasePromise: Promise<SQLiteDatabase> | null = null;
+let singleTabPromise: Promise<void> | null = null;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isAccessHandleError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes('createSyncAccessHandle') || message.includes('Access Handles');
+}
+
+/**
+ * On web, SQLite uses browser files that only one tab can own. Claim that
+ * ownership here so a second tab gets a friendly message instead of the raw
+ * browser error. The lock is released automatically when the tab is closed.
+ */
+function ensureSingleTab(): Promise<void> {
+  if (!singleTabPromise) {
+    singleTabPromise = (async () => {
+      if (typeof window === 'undefined') return;
+
+      const lockManager = (navigator as Navigator & { locks?: LockManager }).locks;
+      if (!lockManager) return;
+
+      const acquired = await new Promise<boolean>((resolve) => {
+        void lockManager.request(SINGLE_TAB_LOCK, { ifAvailable: true }, async (lock) => {
+          resolve(lock !== null);
+          // Hold the lock for as long as this tab is alive.
+          if (lock) await new Promise<void>(() => {});
+        });
+      });
+
+      if (!acquired) throw new Error(TAB_MESSAGE);
+    })().catch((error: unknown) => {
+      // Let the user retry after closing the other tab.
+      singleTabPromise = null;
+      throw error;
+    });
+  }
+
+  return singleTabPromise;
+}
+
+/** Retry briefly: a just-closed tab can leave the file handle busy for a moment. */
+async function openDatabaseSafely(): Promise<SQLiteDatabase> {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      return await openDatabaseAsync(DATABASE_NAME);
+    } catch (error) {
+      if (!isAccessHandleError(error)) throw error;
+      if (attempt === 4) throw new Error(TAB_MESSAGE);
+      await wait(700);
+    }
+  }
+  throw new Error(TAB_MESSAGE);
+}
 
 export type LocalUserRow = {
   id: string;
@@ -75,7 +134,8 @@ export type LocalGameRoundRow = {
 export async function getDatabase(): Promise<SQLiteDatabase> {
   if (!databasePromise) {
     databasePromise = (async () => {
-      const database = await openDatabaseAsync(DATABASE_NAME);
+      await ensureSingleTab();
+      const database = await openDatabaseSafely();
 
       await database.execAsync(`
         PRAGMA journal_mode = WAL;

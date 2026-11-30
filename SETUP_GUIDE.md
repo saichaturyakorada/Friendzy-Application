@@ -60,5 +60,6 @@ Internet is needed only for OpenStreetMap map tiles, place search and "Places ne
 - **"Could not get your location":** make sure location services are switched on. On web, browsers only allow location on `127.0.0.1` or HTTPS, not plain `http://localhost`.
 - **Nearby list is empty:** try a bigger distance (10 or 25 km). The free OpenStreetMap search can also be rate-limited; wait a minute and try again.
 - **"Could not reach OpenStreetMap":** the free service is temporarily unavailable or rate-limited; wait and try again.
+- **"FRIENDZY is already open in another tab":** close the other tab/window of this app, then reload this page. The browser database allows only one tab at a time, and the app now tells you instead of crashing.
 - **Sign-up says the account already exists:** use the log-in screen, or clear app data to start fresh.
 - **Metro warns about `@noble/hashes` or Leaflet CSS images:** these are cosmetic warnings and do not stop the app working.
