@@ -15,5 +15,5 @@ echo Use 127.0.0.1 instead of localhost if the page does not load.
 echo Press Ctrl+C in this window to stop the app.
 echo.
 
-npm.cmd run web -- %*
+npm.cmd run web -- --clear %*
 pause
