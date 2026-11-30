@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,6 +31,7 @@ type ConfirmAction = {
 };
 
 export default function GroupsScreen() {
+  const router = useRouter();
   const [groups, setGroups] = useState<LocalGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<'create' | 'join' | null>(null);
@@ -180,6 +182,25 @@ export default function GroupsScreen() {
               label={form === 'join' ? 'Cancel' : 'Join with code'}
               onPress={() => toggleForm('join')}
               variant={form === 'join' ? 'secondary' : 'secondary'}
+              fullWidth
+            />
+          </View>
+        </View>
+
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <FriendzyButton
+              label="Split expense"
+              onPress={() => router.push('/expenses')}
+              variant="secondary"
+              fullWidth
+            />
+          </View>
+          <View style={styles.action}>
+            <FriendzyButton
+              label="My balances"
+              onPress={() => router.push('/balances')}
+              variant="secondary"
               fullWidth
             />
           </View>

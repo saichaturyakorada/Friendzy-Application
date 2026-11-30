@@ -24,7 +24,7 @@ export async function listLocalActivity(limit = 8): Promise<ActivityItem[]> {
   if (!user) return [];
 
   const database = await getDatabase();
-  const [groups, outings, polls, votes, favourites] = await Promise.all([
+  const [groups, outings, polls, votes, favourites, expenses] = await Promise.all([
     database.getAllAsync<NamedRow>(
       'SELECT name, created_at FROM local_groups WHERE owner_id = ?',
       [user.id],
@@ -46,6 +46,13 @@ export async function listLocalActivity(limit = 8): Promise<ActivityItem[]> {
     ),
     database.getAllAsync<PlaceRow>(
       'SELECT place_id, created_at FROM local_place_favourites WHERE user_id = ?',
+      [user.id],
+    ),
+    database.getAllAsync<QuestionRow>(
+      `SELECT expenses.title AS question, expenses.created_at
+         FROM local_expenses AS expenses
+         INNER JOIN local_group_members AS members
+           ON members.group_id = expenses.group_id AND members.user_id = ?`,
       [user.id],
     ),
   ]);
@@ -79,6 +86,11 @@ export async function listLocalActivity(limit = 8): Promise<ActivityItem[]> {
         occurredAt: row.created_at,
       };
     }),
+    ...expenses.map((row, index) => ({
+      id: `expense-${index}-${row.created_at}`,
+      text: `Split expense "${row.question}"`,
+      occurredAt: row.created_at,
+    })),
   ];
 
   return items.sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)).slice(0, limit);

@@ -257,6 +257,39 @@ export async function getDatabase(): Promise<SQLiteDatabase> {
         );
 
         CREATE INDEX IF NOT EXISTS idx_local_game_rounds_user ON local_game_rounds(user_id);
+
+        CREATE TABLE IF NOT EXISTS local_expenses (
+          id TEXT PRIMARY KEY NOT NULL,
+          group_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          total_cents INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (group_id) REFERENCES local_groups(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS local_expense_contributions (
+          expense_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          PRIMARY KEY (expense_id, user_id),
+          FOREIGN KEY (expense_id) REFERENCES local_expenses(id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS local_expense_shares (
+          expense_id TEXT NOT NULL,
+          user_id TEXT NOT NULL,
+          amount_cents INTEGER NOT NULL,
+          PRIMARY KEY (expense_id, user_id),
+          FOREIGN KEY (expense_id) REFERENCES local_expenses(id) ON DELETE CASCADE,
+          FOREIGN KEY (user_id) REFERENCES local_users(id) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_expenses_group ON local_expenses(group_id);
+        CREATE INDEX IF NOT EXISTS idx_local_expense_contributions_expense
+          ON local_expense_contributions(expense_id);
+        CREATE INDEX IF NOT EXISTS idx_local_expense_shares_expense
+          ON local_expense_shares(expense_id);
       `);
 
       // Upgrade databases made before groups had join codes. Two tabs must not

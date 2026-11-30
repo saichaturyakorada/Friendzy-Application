@@ -32,22 +32,32 @@ export type LocalGroupResult = {
 };
 
 type GroupWithOwnerRow = LocalGroupRow & { is_owner: number };
-type MemberNameRow = { name: string };
 
 function messageFromError(value: unknown): string {
   return value instanceof Error ? value.message : 'Something went wrong. Please try again.';
 }
 
-async function getMemberNames(database: SQLiteDatabase, groupId: string): Promise<string[]> {
-  const rows = await database.getAllAsync<MemberNameRow>(
-    `SELECT users.name
+export type GroupMember = { id: string; name: string };
+
+async function queryMembers(database: SQLiteDatabase, groupId: string): Promise<GroupMember[]> {
+  const rows = await database.getAllAsync<{ id: string; name: string }>(
+    `SELECT users.id, users.name
        FROM local_group_members AS members
        INNER JOIN local_users AS users ON users.id = members.user_id
       WHERE members.group_id = ?
       ORDER BY members.joined_at ASC`,
     [groupId],
   );
-  return rows.map((row) => row.name);
+  return rows.map((row) => ({ id: row.id, name: row.name }));
+}
+
+/** Names and ids of everyone in a group, in join order. */
+export async function listLocalGroupMembers(groupId: string): Promise<GroupMember[]> {
+  return queryMembers(await getDatabase(), groupId);
+}
+
+async function getMemberNames(database: SQLiteDatabase, groupId: string): Promise<string[]> {
+  return (await queryMembers(database, groupId)).map((member) => member.name);
 }
 
 /** Loads the current user's groups (created or joined), newest first. */
@@ -208,6 +218,15 @@ export async function deleteLocalGroup(groupId: string): Promise<LocalGroupResul
       );
       await database.runAsync('DELETE FROM local_polls WHERE group_id = ?', [groupId]);
       await database.runAsync('DELETE FROM local_outings WHERE group_id = ?', [groupId]);
+      await database.runAsync(
+        'DELETE FROM local_expense_contributions WHERE expense_id IN (SELECT id FROM local_expenses WHERE group_id = ?)',
+        [groupId],
+      );
+      await database.runAsync(
+        'DELETE FROM local_expense_shares WHERE expense_id IN (SELECT id FROM local_expenses WHERE group_id = ?)',
+        [groupId],
+      );
+      await database.runAsync('DELETE FROM local_expenses WHERE group_id = ?', [groupId]);
       await database.runAsync('DELETE FROM local_group_members WHERE group_id = ?', [groupId]);
       await database.runAsync('DELETE FROM local_groups WHERE id = ?', [groupId]);
     });

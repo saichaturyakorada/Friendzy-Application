@@ -389,3 +389,11 @@
 - `npx.cmd tsc --noEmit` clean.
 - Browser verification on port 8081: confirmed the leave prompt, left a joined group, rejoined with the code, created a group, confirmed the delete prompt, deleted it, and confirmed it stayed gone after reload. 0 console errors.
 
+## 2026-11-30 — Local expense splitting and personal balances
+
+- Added local-only expense splitting: record each person's contribution and share in integer cents, split equally in one tap, or enter custom shares. Added `Split` and `Balances` tabs so every local account gets its own view.
+- Added SQLite tables `local_expenses`, `local_expense_contributions` and `local_expense_shares`; group deletion now removes linked expenses too. Home activity includes saved expenses.
+- Personal balances use a greedy settlement pass so each account sees only its own "who pays whom" rows.
+- Browser verification on port 8081: created a group as account A, joined as account B, saved a 120.00 dinner paid by A with 60.00 shares, then confirmed B saw "You owe 60.00" and A saw "You are owed 60.00" with matching settlement rows. 0 console errors.
+- `npx.cmd tsc --noEmit` clean and static web build passed.
+

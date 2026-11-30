@@ -29,6 +29,7 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 - [x] Local accounts with PBKDF2-SHA-256 password hashing and a saved session
 - [x] Protected tabs, real sign-up/login/logout and persisted reload
 - [x] Real local groups with create/list, unique join codes, leaving joined groups and deleting created groups (with group outings/polls)
+- [x] Local expense splitting with per-person contributions, custom or equal shares, and a personal "who pays whom" balance screen
 
 ## Phase 4L/5L — Local outings and polls — COMPLETED
 
@@ -74,4 +75,4 @@ The developer confirmed this is a **local-only** application. Hosted/multi-user 
 
 ## Explicitly not part of this app
 
-Supabase, cross-device sync, multi-user accounts, realtime, push notifications, shared play, live map APIs requiring keys, photo storage, expense splitting, store deployment. Group join codes work only between accounts on the same device, which matches the local-only design.
+Supabase, cross-device sync, realtime, push notifications, shared play, live map APIs requiring keys, photo storage, store deployment. Group codes and expense balances work only between accounts on the same device. Group join codes work only between accounts on the same device, which matches the local-only design.
