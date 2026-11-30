@@ -4,7 +4,13 @@ A finished, local-only social app for private friend groups, built with React Na
 
 **Status: COMPLETED.** Every screen works with real data saved on this device. There is no server, no account sync and no API key to configure. Internet is only used for the OpenStreetMap map, place search and nearby places.
 
-**Want a link that opens the app?** See [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md) — a GitHub Action builds and publishes the real app to GitHub Pages on every push.
+## ▶ Open the live app
+
+**<https://saichaturyakorada.github.io/Friendzy-Application/>**
+
+Click that link to use the running app. The GitHub repository address (`github.com/...`) only shows the code files.
+
+A GitHub Action builds and publishes the app to that address on every push; see [DEPLOY_GUIDE.md](./DEPLOY_GUIDE.md) for details.
 
 ## What you can do
 
